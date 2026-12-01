@@ -11,6 +11,8 @@ class Player:
         self.rect.center = (x, y)
         self.velocidade = 300
         self.vida = 100
+        self.forca_pulo = -550
+        self.dano_chicote = 10
         self.vel_y = 0.0
         self.gravidade = 1200
         self.chao = False
@@ -38,7 +40,7 @@ class Player:
             dx += 1
 
         if teclas[pygame.K_w] and self.chao:
-            self.vel_y = -550
+            self.vel_y = self.forca_pulo
             self.chao = False
         ## vou colocar um easter egg de dobrar a velocidade enquando o player segura a setinha direita e se move 
         self.velocidade_atual = self.velocidade * 2 if teclas[pygame.K_RIGHT] else self.velocidade
