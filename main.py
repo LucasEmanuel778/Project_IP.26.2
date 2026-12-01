@@ -1,5 +1,6 @@
 import sys
 import pygame
+
 from constants import (
     LARGURA, ALTURA, FPS, TITULO,
     PRETO, BRANCO, CINZA, 
@@ -7,6 +8,10 @@ from constants import (
 )
 from src.entities.player import Player
 
+from src.entities.coletavel import (
+    ColetavelPulo, ColetavelDano, ColetavelVelocidade,
+    ColetavelPonto, ColetavelVida
+)
 
 class Game:
     def __init__(self):
@@ -28,8 +33,14 @@ class Game:
             pygame.Rect(250, 430, 300, 30), 
             pygame.Rect(90, 515, 140, 30)
         ]
-         # self.score_manager = ScoreManager()
-         # self.coletaveis = []
+        self.pontuacao = 0
+        self.coletaveis = [
+            ColetavelPulo(300, 410),        # Roxo (em cima da plataforma 1)
+            ColetavelDano(500, 410),        # Laranja (em cima da plataforma 1)
+            ColetavelVelocidade(160, 495),  # Azul (em cima da plataforma 2)
+            ColetavelPonto(100, 580),       # Dourado (no chão à esquerda)
+            ColetavelVida(700, 580),        # Verde (no chão à direita)
+        ]
         pass
 
     def processar_eventos(self):
@@ -54,6 +65,11 @@ class Game:
         if self.estado == ESTADO_JOGANDO:
             teclas = pygame.key.get_pressed()
             self.player.update(teclas, dt, self.plataformas)
+            for item in self.coletaveis:
+                if not item.coletado and self.player.rect.colliderect(item.rect):
+                    self.pontuacao += item.aplicar_efeito(self.player)
+
+            self.coletaveis = [item for item in self.coletaveis if not item.coletado]
             pass
 
     def desenhar(self):
@@ -64,6 +80,9 @@ class Game:
             # self.score_manager.draw(self.tela)
             for plat in self.plataformas:
                 pygame.draw.rect(self.tela, CINZA, plat)
+
+            for item in self.coletaveis:
+                item.draw(self.tela)
         
             pass
         elif self.estado == ESTADO_PAUSADO:
