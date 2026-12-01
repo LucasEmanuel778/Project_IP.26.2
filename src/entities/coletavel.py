@@ -1,4 +1,4 @@
-import pygames
+import pygame
 import constants
 
 class Coletavel:
