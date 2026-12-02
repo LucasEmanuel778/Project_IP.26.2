@@ -22,6 +22,7 @@ class Game:
         self.fonte_debug = pygame.font.SysFont("arial", 20)
 
         self.rodando = True
+        #self.estado = ESTADO_MENU
         self.estado = ESTADO_JOGANDO  # Trocar para ESTADO_MENU quando a tela inicial existir
 
         self.inicializar_objetos()
