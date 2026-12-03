@@ -7,6 +7,7 @@ from constants import (
     ESTADO_MENU, ESTADO_JOGANDO, ESTADO_PAUSADO, ESTADO_GAME_OVER
 )
 from src.entities.player import Player
+from src.ui.telas import TelaMenu
 
 from src.entities.coletavel import (
     ColetavelPulo, ColetavelDano, ColetavelVelocidade,
@@ -22,8 +23,8 @@ class Game:
         self.fonte_debug = pygame.font.SysFont("arial", 20)
 
         self.rodando = True
-        #self.estado = ESTADO_MENU
-        self.estado = ESTADO_JOGANDO  # Trocar para ESTADO_MENU quando a tela inicial existir
+        self.estado = ESTADO_MENU
+        self.tela_menu = TelaMenu()
 
         self.inicializar_objetos()
 
@@ -48,6 +49,16 @@ class Game:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.rodando = False
+
+            # Menu inicial: a própria tela decide o que fazer com o evento
+            if self.estado == ESTADO_MENU:
+                acao = self.tela_menu.handle_event(event)
+                if acao == "iniciar":
+                    self.inicializar_objetos()
+                    self.estado = ESTADO_JOGANDO
+                elif acao == "sair":
+                    self.rodando = False
+                continue
 
             if event.type == pygame.KEYDOWN:
                 # Alterna Pausa
@@ -76,7 +87,10 @@ class Game:
     def desenhar(self):
         self.tela.fill(PRETO)
 
-        if self.estado == ESTADO_JOGANDO:
+        if self.estado == ESTADO_MENU:
+            self.tela_menu.draw(self.tela)
+
+        elif self.estado == ESTADO_JOGANDO:
             self.player.draw(self.tela)
             # self.score_manager.draw(self.tela)
             for plat in self.plataformas:
