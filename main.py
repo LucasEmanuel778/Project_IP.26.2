@@ -7,7 +7,7 @@ from constants import (
     ESTADO_MENU, ESTADO_JOGANDO, ESTADO_PAUSADO, ESTADO_GAME_OVER
 )
 from src.entities.player import Player
-from src.ui.telas import TelaMenu
+from src.ui.telas import TelaMenu, TelaPausa
 
 from src.entities.coletavel import (
     ColetavelPulo, ColetavelDano, ColetavelVelocidade,
@@ -25,6 +25,7 @@ class Game:
         self.rodando = True
         self.estado = ESTADO_MENU
         self.tela_menu = TelaMenu()
+        self.tela_pausa = TelaPausa()
 
         self.inicializar_objetos()
 
@@ -60,10 +61,24 @@ class Game:
                     self.rodando = False
                 continue
 
+            # Tela de pausa: botões (ESC/P continuam funcionando logo abaixo)
+            if self.estado == ESTADO_PAUSADO:
+                acao = self.tela_pausa.handle_event(event)
+                if acao == "continuar":
+                    self.estado = ESTADO_JOGANDO
+                elif acao == "reiniciar":
+                    self.inicializar_objetos()
+                    self.estado = ESTADO_JOGANDO
+                elif acao == "menu":
+                    self.tela_menu.selecionado = 0
+                    self.estado = ESTADO_MENU
+                    continue
+
             if event.type == pygame.KEYDOWN:
                 # Alterna Pausa
                 if event.key in (pygame.K_p, pygame.K_ESCAPE):
                     if self.estado == ESTADO_JOGANDO:
+                        self.tela_pausa.selecionado = 0
                         self.estado = ESTADO_PAUSADO
                     elif self.estado == ESTADO_PAUSADO:
                         self.estado = ESTADO_JOGANDO
@@ -90,19 +105,16 @@ class Game:
         if self.estado == ESTADO_MENU:
             self.tela_menu.draw(self.tela)
 
-        elif self.estado == ESTADO_JOGANDO:
+        elif self.estado in (ESTADO_JOGANDO, ESTADO_PAUSADO):
             self.player.draw(self.tela)
-            # self.score_manager.draw(self.tela)
             for plat in self.plataformas:
                 pygame.draw.rect(self.tela, CINZA, plat)
 
             for item in self.coletaveis:
                 item.draw(self.tela)
-        
-            pass
-        elif self.estado == ESTADO_PAUSADO:
-            texto = self.fonte_debug.render("JOGO PAUSADO (Pressione P para voltar)", True, BRANCO)
-            self.tela.blit(texto, (LARGURA // 2 - texto.get_width() // 2, ALTURA // 2))
+
+            if self.estado == ESTADO_PAUSADO:
+                self.tela_pausa.draw(self.tela)
 
         pygame.display.flip()
 
