@@ -1,6 +1,13 @@
 import sys
 import pygame
 
+pygame.init()
+pygame.mixer.init()
+
+pygame.mixer.music.load("assets/sounds/musica_fundo.mp3")
+pygame.mixer.music.play(-1)
+pygame.mixer.music.set_volume(0.05)
+
 from constants import (
     LARGURA, ALTURA, FPS, TITULO,
     PRETO, BRANCO, CINZA, 
