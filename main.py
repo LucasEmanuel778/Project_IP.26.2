@@ -55,7 +55,6 @@ class Game:
         self.tela_pausa.selecionado = 0
         self.estado = ESTADO_PAUSADO
         self.audio.pausar_musica()
-        self.audio.tocar_efeito("pausa")
 
     def continuar_jogo(self):
         self.estado = ESTADO_JOGANDO
