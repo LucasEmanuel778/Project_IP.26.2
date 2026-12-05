@@ -1,5 +1,5 @@
 # constants.py
-LARGURA = 800
+LARGURA = 1000
 ALTURA = 600
 FPS = 60
 TITULO = "Sabrina Doesn't Know How To Integrate"
