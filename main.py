@@ -1,12 +1,7 @@
 import sys
 import pygame
 
-pygame.init()
-pygame.mixer.init()
-
-pygame.mixer.music.load("assets/sounds/musica_fundo.mp3")
-pygame.mixer.music.play(-1)
-pygame.mixer.music.set_volume(0.05)
+pygame.init()  # também inicia o mixer (os coletáveis carregam sons ao serem importados)
 
 from constants import (
     LARGURA, ALTURA, FPS, TITULO,
@@ -15,6 +10,7 @@ from constants import (
 )
 from src.entities.player import Player
 from src.ui.telas import TelaMenu, TelaPausa
+from src.managers.audio_manager import AudioManager
 
 from src.entities.coletavel import (
     ColetavelPulo, ColetavelDano, ColetavelVelocidade,
@@ -33,6 +29,8 @@ class Game:
         self.estado = ESTADO_MENU
         self.tela_menu = TelaMenu()
         self.tela_pausa = TelaPausa()
+        self.audio = AudioManager()
+        self.audio.tocar_musica()
 
         self.inicializar_objetos()
 
@@ -53,6 +51,25 @@ class Game:
         ]
         pass
 
+    def pausar_jogo(self):
+        self.tela_pausa.selecionado = 0
+        self.estado = ESTADO_PAUSADO
+        self.audio.pausar_musica()
+
+    def continuar_jogo(self):
+        self.estado = ESTADO_JOGANDO
+        self.audio.retomar_musica()
+
+    def reiniciar_jogo(self):
+        self.inicializar_objetos()
+        self.estado = ESTADO_JOGANDO
+        self.audio.tocar_musica()  # recomeça a música do início
+
+    def ir_para_menu(self):
+        self.tela_menu.selecionado = 0
+        self.estado = ESTADO_MENU
+        self.audio.tocar_musica()  # menu toca a música desde o início, como ao abrir o jogo
+
     def processar_eventos(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -72,28 +89,24 @@ class Game:
             if self.estado == ESTADO_PAUSADO:
                 acao = self.tela_pausa.handle_event(event)
                 if acao == "continuar":
-                    self.estado = ESTADO_JOGANDO
+                    self.continuar_jogo()
                 elif acao == "reiniciar":
-                    self.inicializar_objetos()
-                    self.estado = ESTADO_JOGANDO
+                    self.reiniciar_jogo()
                 elif acao == "menu":
-                    self.tela_menu.selecionado = 0
-                    self.estado = ESTADO_MENU
+                    self.ir_para_menu()
                     continue
 
             if event.type == pygame.KEYDOWN:
                 # Alterna Pausa
                 if event.key in (pygame.K_p, pygame.K_ESCAPE):
                     if self.estado == ESTADO_JOGANDO:
-                        self.tela_pausa.selecionado = 0
-                        self.estado = ESTADO_PAUSADO
+                        self.pausar_jogo()
                     elif self.estado == ESTADO_PAUSADO:
-                        self.estado = ESTADO_JOGANDO
+                        self.continuar_jogo()
 
                 # Reinicia no Game Over
                 elif event.key == pygame.K_r and self.estado == ESTADO_GAME_OVER:
-                    self.inicializar_objetos()
-                    self.estado = ESTADO_JOGANDO
+                    self.reiniciar_jogo()
 
     def atualizar(self, dt):
         if self.estado == ESTADO_JOGANDO:
