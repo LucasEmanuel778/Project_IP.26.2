@@ -124,3 +124,28 @@ class TelaPausa(TelaBotoes):
 
         dica = self.fonte_dica.render("ESC ou P para continuar", True, BRANCO)
         tela.blit(dica, dica.get_rect(center=(LARGURA // 2, ALTURA - 40)))
+
+class TelaGameOver(TelaBotoes):
+    """Tela de fim de jogo. Ações: 'reiniciar' e 'menu'."""
+
+    def __init__(self):
+        super().__init__(
+            [
+                ("reiniciar", "JOGAR NOVAMENTE"),
+                ("menu", "MENU INICIAL"),
+            ],
+            y_inicial=300,
+        )
+        self.fonte_titulo = pygame.font.SysFont("arial", 56, bold=True)
+        self.fonte_dica = pygame.font.SysFont("arial", 16)
+
+    def draw(self, tela):
+        tela.fill(PRETO)
+
+        titulo = self.fonte_titulo.render("GAME OVER", True, (220, 40, 40))
+        tela.blit(titulo, titulo.get_rect(center=(LARGURA // 2, 150)))
+
+        self.draw_botoes(tela)
+
+        dica = self.fonte_dica.render("Use o mouse ou as setas + Enter (ou R para reiniciar)", True, CINZA_CLARO)
+        tela.blit(dica, dica.get_rect(center=(LARGURA // 2, ALTURA - 40)))
