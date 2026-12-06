@@ -9,8 +9,9 @@ from constants import (
     ESTADO_MENU, ESTADO_JOGANDO, ESTADO_PAUSADO, ESTADO_GAME_OVER
 )
 from src.entities.player import Player
-from src.ui.telas import TelaMenu, TelaPausa
+from src.ui.telas import TelaMenu, TelaPausa, TelaGameOver
 from src.managers.audio_manager import AudioManager
+from src.entities.inimigos import Inimigo
 
 from src.entities.coletavel import (
     ColetavelPulo, ColetavelDano, ColetavelVelocidade,
@@ -29,6 +30,7 @@ class Game:
         self.estado = ESTADO_MENU
         self.tela_menu = TelaMenu()
         self.tela_pausa = TelaPausa()
+        self.tela_game_over = TelaGameOver()
         self.audio = AudioManager()
         self.audio.tocar_musica()
 
@@ -48,6 +50,11 @@ class Game:
             ColetavelVelocidade(160, 495),  # Azul (em cima da plataforma 2)
             ColetavelPonto(100, 580),       # Dourado (no chão à esquerda)
             ColetavelVida(700, 580),        # Verde (no chão à direita)
+        ]
+        self.inimigos = [
+            Inimigo(self.plataformas[0].centerx, self.plataformas[0].top - 30),  # Nasce no meio da plataforma 1
+            Inimigo(self.plataformas[1].centerx, self.plataformas[1].top - 30),  # Nasce no meio da plataforma 2
+            Inimigo(50, ALTURA - 40)  # Nasce no chão à esquerda
         ]
         pass
 
@@ -96,6 +103,15 @@ class Game:
                     self.ir_para_menu()
                     continue
 
+            if self.estado == ESTADO_GAME_OVER:
+                acao = self.tela_game_over.handle_event(event)
+                if acao == "reiniciar":
+                    self.reiniciar_jogo()
+
+                elif acao == "menu":
+                    self.ir_para_menu()
+                continue
+
             if event.type == pygame.KEYDOWN:
                 # Alterna Pausa
                 if event.key in (pygame.K_p, pygame.K_ESCAPE):
@@ -117,6 +133,27 @@ class Game:
                     self.pontuacao += item.aplicar_efeito(self.player)
 
             self.coletaveis = [item for item in self.coletaveis if not item.coletado]
+            for inimigo in self.inimigos:
+                inimigo.update(dt, self.plataformas)
+                # sistema de colisão entre player e inimigos
+                # 1. Player ataca Inimigo
+                if self.player.atacando and self.player.hitbox_atq:
+                    if self.player.hitbox_atq.colliderect(inimigo.rect) and inimigo not in self.player.alvos_atingidos:
+                        inimigo.tomar_dano(self.player.dano_chicote)
+                        self.player.alvos_atingidos.add(inimigo)
+
+                # 2. Inimigo encosta no Player
+                if self.player.rect.colliderect(inimigo.rect):
+                    self.player.tomar_dano(20)
+
+            # Remove inimigos que zeraram o HP (igual vocês já fazem com self.coletaveis)
+            self.inimigos = [inimigo for inimigo in self.inimigos if inimigo.hp > 0]
+
+            # Se a vida do Player acabar, vai para Game Over
+            if self.player.vida <= 0:
+                self.tela_game_over.selecionado = 0
+                self.estado = ESTADO_GAME_OVER
+                
             pass
 
     def desenhar(self):
@@ -133,8 +170,14 @@ class Game:
             for item in self.coletaveis:
                 item.draw(self.tela)
 
+            for inimigo in self.inimigos:
+                inimigo.draw(self.tela)
+
             if self.estado == ESTADO_PAUSADO:
                 self.tela_pausa.draw(self.tela)
+
+        elif self.estado == ESTADO_GAME_OVER:
+            self.tela_game_over.draw(self.tela)
 
         pygame.display.flip()
 
