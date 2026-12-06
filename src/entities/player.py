@@ -24,10 +24,11 @@ class Player:
         self.tempo_atq = 0.0
         self.cooldown = 0.15
         self.cooldown_atual = 0.0
-        self.alcance_chicote = 40 ## esse 40 é a distancia de 1 player (40 pixel ja que o jogador é um quadrado de 40x40)
+        self.alcance_chicote = 50 ## esse 50 é a distancia de 1 player e um pouco mais (50 pixels)
         self.altura_chicote = 16
         self.hitbox_atq = None
         self.alvos_atingidos = set()
+        self.tempo_invencivel = 0.0
 
 ## isso daqui atualiza a posição do personagem e capta o movimentos das teclas sem falar que aqui ele define o limie da tela e outros sistemas como gravidade
     def update(self, teclas, dt, plataformas =()):
@@ -53,6 +54,9 @@ class Player:
                 self.olhando_direita = False
         if (teclas[pygame.K_k] or teclas[pygame.K_SPACE]) and not self.atacando and self.cooldown_atual <= 0:
             self.iniciar_ataque()
+
+        if self.tempo_invencivel > 0:
+            self.tempo_invencivel -= dt
 
         ## vou colocar um sistema que o personagem pare quando for atacar que nem no castlevania de 1986, mas isso se limita para os movimentos na horizontal
         if self.atacando and self.chao:
@@ -123,6 +127,11 @@ class Player:
                 self.hitbox_atq = None
                 self.cooldown_atual = self.cooldown
 
+    def tomar_dano(self, dano):
+        if self.tempo_invencivel <= 0:
+            self.vida -= dano
+            self.tempo_invencivel = 1.5  # 1.5 segundos invencível piscando
+
     def _atualizar_hitbox_ataque(self):
         if not self.atacando:
             self.hitbox_atq = None
@@ -136,7 +145,9 @@ class Player:
         self.hitbox_atq = pygame.Rect(x_chicote, y_chicote, self.alcance_chicote, self.altura_chicote)
 
     def draw(self, tela):
-        pygame.draw.rect(tela, BRANCO, self.rect)
+        # Alterna a visibilidade enquanto estiver invencível
+        if self.tempo_invencivel <= 0 or int(self.tempo_invencivel * 15) % 2 == 0:
+         pygame.draw.rect(tela, BRANCO, self.rect)
+
         if self.hitbox_atq is not None:
-            pygame.draw.rect(tela, (255, 0, 0), self.hitbox_atq)
-        
+         pygame.draw.rect(tela, (255, 0, 0), self.hitbox_atq)
