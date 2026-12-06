@@ -8,6 +8,7 @@ TITULO = "Sabrina Doesn't Know How To Integrate"
 PRETO = (0, 0, 0)
 BRANCO = (255, 255, 255)
 CINZA = (40, 40, 40)
+VERMELHO = (255, 0, 0)
 
 # Estados do Jogo
 ESTADO_MENU = "MENU"
