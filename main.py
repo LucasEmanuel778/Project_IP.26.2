@@ -12,6 +12,7 @@ from src.entities.player import Player
 from src.ui.telas import TelaMenu, TelaPausa, TelaGameOver
 from src.managers.audio_manager import AudioManager
 from src.entities.inimigos import Inimigo
+from src.entities.npcs import NPC
 
 from src.entities.coletavel import (
     ColetavelPulo, ColetavelDano, ColetavelVelocidade,
@@ -55,6 +56,14 @@ class Game:
             Inimigo(self.plataformas[0].centerx, self.plataformas[0].top - 30),  # Nasce no meio da plataforma 1
             Inimigo(self.plataformas[1].centerx, self.plataformas[1].top - 30),  # Nasce no meio da plataforma 2
             Inimigo(50, ALTURA - 40)  # Nasce no chão à esquerda
+        ]
+        self.npcs = [
+            NPC(600, ALTURA - 40, "Daniel",[
+                ("Daniel", "SABRINA??, é você mesmo?"),
+                ("Sabrina", "How are you?"),
+                ("Daniel", "Po Sabrina, em inglês tu me quebra kkkkk"),
+                ("Sabrina", "Now he's thinkin' 'bout me every night, oh")
+            ])
         ]
         pass
 
@@ -113,6 +122,11 @@ class Game:
                 continue
 
             if event.type == pygame.KEYDOWN:
+                # Chama a função (interagir) dos npcs quando pressiona a tecla "E"
+                if event.key == pygame.K_e and self.estado == ESTADO_JOGANDO:
+                    for npc in self.npcs:
+                        npc.interagir()
+                
                 # Alterna Pausa
                 if event.key in (pygame.K_p, pygame.K_ESCAPE):
                     if self.estado == ESTADO_JOGANDO:
@@ -128,6 +142,9 @@ class Game:
         if self.estado == ESTADO_JOGANDO:
             teclas = pygame.key.get_pressed()
             self.player.update(teclas, dt, self.plataformas)
+
+            for npc in self.npcs:
+                npc.update(self.player)
             for item in self.coletaveis:
                 if not item.coletado and self.player.rect.colliderect(item.rect):
                     self.pontuacao += item.aplicar_efeito(self.player)
@@ -172,6 +189,13 @@ class Game:
 
             for inimigo in self.inimigos:
                 inimigo.draw(self.tela)
+
+            for npc in self.npcs:
+                npc.draw(self.tela)
+
+            for npc in self.npcs:
+                if npc.conversando:
+                    npc.desenhar_dialogo(self.tela)
 
             if self.estado == ESTADO_PAUSADO:
                 self.tela_pausa.draw(self.tela)
