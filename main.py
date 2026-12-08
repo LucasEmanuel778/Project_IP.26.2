@@ -11,6 +11,7 @@ from constants import (
 from src.entities.player import Player
 from src.ui.telas import TelaMenu, TelaPausa, TelaGameOver
 from src.managers.audio_manager import AudioManager
+from src.managers.score_manager import ScoreManager
 from src.entities.inimigos import Inimigo
 
 from src.entities.coletavel import (
@@ -33,6 +34,7 @@ class Game:
         self.tela_game_over = TelaGameOver()
         self.audio = AudioManager()
         self.audio.tocar_musica()
+        self.score = ScoreManager()
 
         self.inicializar_objetos()
 
@@ -43,7 +45,7 @@ class Game:
             pygame.Rect(250, 430, 300, 30), 
             pygame.Rect(90, 515, 140, 30)
         ]
-        self.pontuacao = 0
+        self.score.resetar()
         self.coletaveis = [
             ColetavelPulo(300, 410),        # Roxo (em cima da plataforma 1)
             ColetavelDano(500, 410),        # Laranja (em cima da plataforma 1)
@@ -130,7 +132,7 @@ class Game:
             self.player.update(teclas, dt, self.plataformas)
             for item in self.coletaveis:
                 if not item.coletado and self.player.rect.colliderect(item.rect):
-                    self.pontuacao += item.aplicar_efeito(self.player)
+                    self.score.adicionar(item.aplicar_efeito(self.player))
 
             self.coletaveis = [item for item in self.coletaveis if not item.coletado]
             for inimigo in self.inimigos:
@@ -172,6 +174,9 @@ class Game:
 
             for inimigo in self.inimigos:
                 inimigo.draw(self.tela)
+
+            # HUD por cima do jogo (e por baixo da tela de pausa)
+            self.score.draw(self.tela, self.player.vida)
 
             if self.estado == ESTADO_PAUSADO:
                 self.tela_pausa.draw(self.tela)
