@@ -1,13 +1,15 @@
 import pygame
 from constants import (LARGURA, ALTURA, BRANCO)
 
+ESCALA = 1.5 # escala para aumentar o tamanho do player pq eu achei o sprite orginal pequeno
+
 
 class Player:
     def __init__(self, x, y):
         ## status de posição, vida e tamanho do player
         self.pos_x = float(x)
         self.pos_y = float(y)
-        self.rect = pygame.Rect(0, 0, 40, 40)
+        self.rect = pygame.Rect(0, 0, 27 * ESCALA, 56 * ESCALA)   # sprite original é 27x56
         self.rect.center = (x, y)
         self.velocidade = 300
         self.vida = 100
@@ -24,28 +26,55 @@ class Player:
         self.tempo_atq = 0.0
         self.cooldown = 0.15
         self.cooldown_atual = 0.0
-        self.alcance_chicote = 50 ## esse 50 é a distancia de 1 player e um pouco mais (50 pixels)
-        self.altura_chicote = 16
+        self.alcance_chicote = 50 * ESCALA  ## esse 50 é a distancia de 1 player e um pouco mais (50 pixels)
+        self.altura_chicote = 16 * ESCALA
         self.hitbox_atq = None
         self.alvos_atingidos = set()
         self.tempo_invencivel = 0.0
 
-## isso daqui atualiza a posição do personagem e capta o movimentos das teclas sem falar que aqui ele define o limie da tela e outros sistemas como gravidade
-    def update(self, teclas, dt, plataformas =()):
+        ## animação
+        self.animacoes = {
+            "parado": self.carregar_animacao("player", 4),
+        }
+        self.anim_atual = "parado"
+        self.frame_atual = 0
+        self.tempo_anim = 0.0
+        self.fps_anim = 3  # 3 quadros por segundo
+
+    def carregar_animacao(self, prefixo, quantidade):
+        """Carrega prefixo1.png até prefixoN.png da pasta assets."""
+        frames = []
+        for i in range(1, quantidade + 1):
+            img = pygame.image.load(f"assets/images/{prefixo}{i}.png").convert_alpha()
+            # scale (e não smoothscale) mantém a pixel art nítida, sem borrar
+            img = pygame.transform.scale(img, (int(img.get_width() * ESCALA), int(img.get_height() * ESCALA)))
+            frames.append(img)
+        return frames
+
+    def _atualizar_animacao(self, dt):
+        frames = self.animacoes[self.anim_atual]
+        self.tempo_anim += dt
+        if self.tempo_anim >= 1 / self.fps_anim:
+            self.tempo_anim -= 1 / self.fps_anim
+            self.frame_atual = (self.frame_atual + 1) % len(frames)
+
+    ## isso daqui atualiza a posição do personagem e capta o movimentos das teclas sem falar que aqui ele define o limie da tela e outros sistemas como gravidade
+    def update(self, teclas, dt, plataformas=()):
         self._atualizar_timers_ataque(dt)
+        self._atualizar_animacao(dt)
         dx = 0
         if teclas[pygame.K_a]:
             dx -= 1
-        
+
         if teclas[pygame.K_d]:
             dx += 1
 
         if teclas[pygame.K_w] and self.chao:
             self.vel_y = self.forca_pulo
             self.chao = False
-        ## vou colocar um easter egg de dobrar a velocidade enquando o player segura a setinha direita e se move 
+        ## vou colocar um easter egg de dobrar a velocidade enquando o player segura a setinha direita e se move
         self.velocidade_atual = self.velocidade * 2 if teclas[pygame.K_RIGHT] else self.velocidade
-    
+
         ##  isso daqui evita que o player ataque em várias direções enquanto ataca
         if not self.atacando:
             if dx > 0:
@@ -62,7 +91,7 @@ class Player:
         if self.atacando and self.chao:
             dx = 0
 
-## aqui o eixo dy permanece em 0, pois usamos um sistema de gravidade pro pulo e o dy movia o personagem pelo plano usando o eixo y diretamente o que fazia a boneca "voar" 
+        ## aqui o eixo dy permanece em 0, pois usamos um sistema de gravidade pro pulo e o dy movia o personagem pelo plano usando o eixo y diretamente o que fazia a boneca "voar"
         ## sistema de colisao horizontal
         self.pos_x += dx * self.velocidade_atual * dt
         self.rect.centerx = round(self.pos_x)
@@ -77,8 +106,6 @@ class Player:
 
         self._atualizar_hitbox_ataque()
 
-        pass
-
     def colisao_horizontal(self, dx, plataformas):
         for plat in plataformas:
             if self.rect.colliderect(plat):
@@ -88,9 +115,9 @@ class Player:
                     self.rect.left = plat.right
                 self.pos_x = float(self.rect.centerx)
         if self.rect.left < 0:
-                    self.rect.left = 0
-                    self.pos_x = float(self.rect.centerx)
-        
+            self.rect.left = 0
+            self.pos_x = float(self.rect.centerx)
+
         elif self.rect.right > LARGURA:
             self.rect.right = LARGURA
             self.pos_x = float(self.rect.centerx)
@@ -112,6 +139,7 @@ class Player:
             self.pos_y = float(self.rect.centery)
             self.vel_y = 0
             self.chao = True
+
     def iniciar_ataque(self):
         self.atacando = True
         self.tempo_atq = self.duracao
@@ -147,7 +175,10 @@ class Player:
     def draw(self, tela):
         # Alterna a visibilidade enquanto estiver invencível
         if self.tempo_invencivel <= 0 or int(self.tempo_invencivel * 15) % 2 == 0:
-         pygame.draw.rect(tela, BRANCO, self.rect)
+            img = self.animacoes[self.anim_atual][self.frame_atual]
+            if not self.olhando_direita:
+                img = pygame.transform.flip(img, True, False)
+            tela.blit(img, img.get_rect(midbottom=self.rect.midbottom))
 
         if self.hitbox_atq is not None:
-         pygame.draw.rect(tela, (255, 0, 0), self.hitbox_atq)
+            pygame.draw.rect(tela, (255, 0, 0), self.hitbox_atq)

@@ -4,7 +4,7 @@ import pygame
 pygame.init()  # também inicia o mixer (os coletáveis carregam sons ao serem importados)
 
 from constants import (
-    LARGURA, ALTURA, FPS, TITULO,
+    FONTE, LARGURA, ALTURA, FPS, TITULO,
     PRETO, BRANCO, CINZA, 
     ESTADO_MENU, ESTADO_JOGANDO, ESTADO_PAUSADO, ESTADO_GAME_OVER
 )
@@ -25,7 +25,7 @@ class Game:
         self.tela = pygame.display.set_mode((LARGURA, ALTURA))
         pygame.display.set_caption(TITULO)
         self.clock = pygame.time.Clock()
-        self.fonte_debug = pygame.font.SysFont("arial", 20)
+        self.fonte_debug = pygame.font.Font(FONTE, 20)
 
         self.rodando = True
         self.estado = ESTADO_MENU

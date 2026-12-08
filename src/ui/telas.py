@@ -1,6 +1,6 @@
 import pygame
 from constants import (
-    LARGURA, ALTURA,
+    FONTE, LARGURA, ALTURA,
     PRETO, BRANCO, CINZA_CLARO, CINZA_ESCURO, DOURADO
 )
 
@@ -12,7 +12,7 @@ class Botao:
         self.texto = texto
         self.rect = pygame.Rect(0, 0, largura, altura)
         self.rect.center = (centro_x, centro_y)
-        self.fonte = pygame.font.SysFont("arial", 28, bold=True)
+        self.fonte = pygame.font.Font(FONTE, 28)
 
     def esta_com_mouse(self, pos_mouse):
         return self.rect.collidepoint(pos_mouse)
@@ -75,8 +75,8 @@ class TelaMenu(TelaBotoes):
             [("iniciar", "INICIAR JOGO"), ("sair", "SAIR")],
             y_inicial=350,
         )
-        self.fonte_titulo = pygame.font.SysFont("arial", 44, bold=True)
-        self.fonte_dica = pygame.font.SysFont("arial", 16)
+        self.fonte_titulo = pygame.font.Font(FONTE, 44)
+        self.fonte_dica = pygame.font.Font(FONTE, 16)
 
         imagem = pygame.image.load("assets/images/tela_menu_principal.jpg").convert()
         self.fundo = pygame.transform.scale(imagem, (LARGURA, ALTURA))
@@ -109,8 +109,8 @@ class TelaPausa(TelaBotoes):
             ],
             y_inicial=250,
         )
-        self.fonte_titulo = pygame.font.SysFont("arial", 56, bold=True)
-        self.fonte_dica = pygame.font.SysFont("arial", 16)
+        self.fonte_titulo = pygame.font.Font(FONTE, 56)
+        self.fonte_dica = pygame.font.Font(FONTE, 16)
 
         # Película escura semitransparente (criada uma vez só)
         self.pelicula = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
@@ -139,8 +139,8 @@ class TelaGameOver(TelaBotoes):
             ],
             y_inicial=300,
         )
-        self.fonte_titulo = pygame.font.SysFont("arial", 56, bold=True)
-        self.fonte_dica = pygame.font.SysFont("arial", 16)
+        self.fonte_titulo = pygame.font.Font(FONTE, 56)
+        self.fonte_dica = pygame.font.Font(FONTE, 16)
 
     def draw(self, tela):
         tela.fill(PRETO)
