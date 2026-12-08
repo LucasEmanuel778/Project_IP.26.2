@@ -20,3 +20,6 @@ ESTADO_GAME_OVER = "GAME_OVER"
 DOURADO = (255, 215, 0)
 CINZA_CLARO = (90, 90, 90)
 CINZA_ESCURO = (25, 25, 25)
+
+# Fonte
+FONTE = "assets/fonts/Symtext.ttf"
