@@ -238,10 +238,14 @@ class Game:
                 if self.player.rect.colliderect(inimigo.rect):
                     self.player.tomar_dano(20)
 
-            self.inimigos = [
-                inimigo for inimigo in self.inimigos
-                if inimigo.hp > 0
-            ]
+            inimigos_vivos = []
+            for inimigo in self.inimigos:
+                if inimigo.hp > 0:
+                    inimigos_vivos.append(inimigo)
+                else:
+                    self.score.adicionar(100)
+
+            self.inimigos = inimigos_vivos
 
             self.level_manager.cenario_atual["inimigos"] = self.inimigos
 
@@ -285,11 +289,13 @@ class Game:
                 npc.draw(self.tela)
 
             # Diálogos dos NPCs
+            em_dialogo = any(npc.conversando for npc in self.npcs)
             for npc in self.npcs:
                 npc.desenhar_dialogo(self.tela)
 
-            # HUD (pontos e barra de vida) - desenhada por cima do jogo
-            self.score.draw(self.tela, self.player.vida, self.player.vida_maxima)
+            # HUD (pontos e barra de vida) - só aparece fora de diálogos
+            if not em_dialogo:
+                self.score.draw(self.tela, self.player.vida, self.player.vida_maxima)
 
             # Tela de pausa
             if self.estado == ESTADO_PAUSADO:
