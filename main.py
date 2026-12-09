@@ -3,6 +3,7 @@ import pygame
 
 pygame.init()  # também inicia o mixer (os coletáveis carregam sons ao serem importados)
 
+
 from constants import (
     FONTE, LARGURA, ALTURA, FPS, TITULO,
     PRETO, BRANCO, CINZA, 
@@ -12,7 +13,9 @@ from src.entities.player import Player
 from src.ui.telas import TelaMenu, TelaPausa, TelaGameOver
 from src.managers.audio_manager import AudioManager
 from src.managers.score_manager import ScoreManager
+from src.managers.level_manager import LevelManager
 from src.entities.inimigos import Inimigo
+
 
 from src.entities.coletavel import (
     ColetavelPulo, ColetavelDano, ColetavelVelocidade,
@@ -36,29 +39,22 @@ class Game:
         self.audio.tocar_musica()
         self.score = ScoreManager()
 
+        self.level_manager = LevelManager()
         self.inicializar_objetos()
 
     def inicializar_objetos(self):
         """Instancia ou reseta os objetos da partida."""
-        self.player = Player(LARGURA // 2, ALTURA // 2)
-        self.plataformas = [ 
-            pygame.Rect(250, 430, 300, 30), 
-            pygame.Rect(90, 515, 140, 30)
-        ]
+        self.level_manager.resetar_todos()
         self.score.resetar()
-        self.coletaveis = [
-            ColetavelPulo(300, 410),        # Roxo (em cima da plataforma 1)
-            ColetavelDano(500, 410),        # Laranja (em cima da plataforma 1)
-            ColetavelVelocidade(160, 495),  # Azul (em cima da plataforma 2)
-            ColetavelPonto(100, 580),       # Dourado (no chão à esquerda)
-            ColetavelVida(700, 580),        # Verde (no chão à direita)
-        ]
-        self.inimigos = [
-            Inimigo(self.plataformas[0].centerx, self.plataformas[0].top - 30),  # Nasce no meio da plataforma 1
-            Inimigo(self.plataformas[1].centerx, self.plataformas[1].top - 30),  # Nasce no meio da plataforma 2
-            Inimigo(50, ALTURA - 40)  # Nasce no chão à esquerda
-        ]
-        pass
+        self.player = Player(120, ALTURA - 60)
+        self._sincronizar_cenario_atual()
+
+    def _sincronizar_cenario_atual(self):
+        """Aponta as listas do Game para o cenário em que o player está agora."""
+        cenario = self.level_manager.cenario_atual
+        self.plataformas = cenario["plataformas"]
+        self.coletaveis = cenario["coletaveis"]
+        self.inimigos = cenario["inimigos"]
 
     def pausar_jogo(self):
         self.tela_pausa.selecionado = 0
@@ -130,11 +126,34 @@ class Game:
         if self.estado == ESTADO_JOGANDO:
             teclas = pygame.key.get_pressed()
             self.player.update(teclas, dt, self.plataformas)
+
+            # --- ADICIONE ESTAS LINHAS (Transição pelas bordas) ---
+            if self.player.rect.right >= LARGURA:
+                if self.level_manager.avancar_direita():
+                    self.player.rect.left = 5
+                    self.player.pos_x = float(self.player.rect.centerx)
+                    self._sincronizar_cenario_atual()
+                else:
+                    self.player.rect.right = LARGURA
+                    self.player.pos_x = float(self.player.rect.centerx)
+
+            elif self.player.rect.left <= 0:
+                if self.level_manager.voltar_esquerda():
+                    self.player.rect.right = LARGURA - 5
+                    self.player.pos_x = float(self.player.rect.centerx)
+                    self._sincronizar_cenario_atual()
+                else:
+                    self.player.rect.left = 0
+                    self.player.pos_x = float(self.player.rect.centerx)
+            # ------------------------------------------------------
+
             for item in self.coletaveis:
                 if not item.coletado and self.player.rect.colliderect(item.rect):
                     self.score.adicionar(item.aplicar_efeito(self.player))
 
             self.coletaveis = [item for item in self.coletaveis if not item.coletado]
+            self.level_manager.cenario_atual["coletaveis"] = self.coletaveis  # <-- ADICIONE ESTA LINHA
+
             for inimigo in self.inimigos:
                 inimigo.update(dt, self.plataformas)
                 # sistema de colisão entre player e inimigos
@@ -148,14 +167,13 @@ class Game:
                 if self.player.rect.colliderect(inimigo.rect):
                     self.player.tomar_dano(20)
 
-            # Remove inimigos que zeraram o HP (igual vocês já fazem com self.coletaveis)
             self.inimigos = [inimigo for inimigo in self.inimigos if inimigo.hp > 0]
+            self.level_manager.cenario_atual["inimigos"] = self.inimigos  # <-- ADICIONE ESTA LINHA
 
             # Se a vida do Player acabar, vai para Game Over
             if self.player.vida <= 0:
                 self.tela_game_over.selecionado = 0
                 self.estado = ESTADO_GAME_OVER
-                
             pass
 
     def desenhar(self):
@@ -165,6 +183,7 @@ class Game:
             self.tela_menu.draw(self.tela)
 
         elif self.estado in (ESTADO_JOGANDO, ESTADO_PAUSADO):
+            self.tela.blit(self.level_manager.cenario_atual["fundo"], (0, 0))
             self.player.draw(self.tela)
             for plat in self.plataformas:
                 pygame.draw.rect(self.tela, CINZA, plat)
