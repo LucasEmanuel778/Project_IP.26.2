@@ -15,7 +15,7 @@ FASES = [
 
     # FASE 2
     {
-        "cenario": "assets/fundos/cenario_2_niate.jpg",
+        "cenario": "assets/images/cenario_2_niate.jpg",
         "plataformas": [
             # Plataforma central
             (LARGURA // 2 - 130, ALTURA - 95, 260, 25),
@@ -41,7 +41,7 @@ FASES = [
 
     # FASE 3
     {
-        "cenario": "assets/fundos/cenario_3_ccen.jpeg",
+        "cenario": "assets/images/cenario_3_ccen.jpeg",
         "plataformas": [
             # Plataforma central-esquerda
             (LARGURA // 2 - 220, ALTURA - 95, 200, 25),
@@ -75,7 +75,7 @@ FASES = [
 
     # FASE 4
     {
-        "cenario": "assets/fundos/cenario_4_corredores.jpeg",
+        "cenario": "assets/images/cenario_4_corredores.jpeg",
         "plataformas": [
             # 3 blocos de parkour subindo para a direita
             (130, ALTURA - 95, 70, 25),   # Bloco 1 (baixo)
@@ -102,7 +102,7 @@ FASES = [
 
     # FASE 5 (Arena do Boss Final)
     {
-        "cenario": "assets/fundos/cenario_5_sala_de_aula.jpeg",
+        "cenario": "assets/images/cenario_5_sala_de_aula.jpeg",
         "plataformas": [
             # Plataforma 1 (lado esquerdo, pouco elevada)
             (60, ALTURA - 105, 190, 25),
