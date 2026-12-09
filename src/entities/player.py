@@ -18,6 +18,14 @@ class Player:
         self.vel_y = 0.0
         self.gravidade = 1200
         self.chao = False
+        self.som_ataque = pygame.mixer.Sound('assets/sounds/som_ataque.wav')
+        self.som_ataque.set_volume(0.5)
+        self.som_chicote = pygame.mixer.Sound('assets/sounds/som_chicote1.wav')
+        self.som_chicote.set_volume(0.4)
+        self.som_dano = pygame.mixer.Sound("assets/sounds/som_dano.wav")
+        self.som_dano.set_volume(0.5)
+        self.som_pulo = pygame.mixer.Sound("assets/sounds/smw_jump.wav")
+        self.som_pulo.set_volume(0.5)
 
         ## status de ataque do personagem pq quero fazer q nem o castlevania de 1986, essas floats são a duração de cada ação
         self.olhando_direita = True
@@ -72,6 +80,8 @@ class Player:
         if teclas[pygame.K_w] and self.chao:
             self.vel_y = self.forca_pulo
             self.chao = False
+            self.som_pulo.play()
+
         ## vou colocar um easter egg de dobrar a velocidade enquando o player segura a setinha direita e se move
         self.velocidade_atual = self.velocidade * 2 if teclas[pygame.K_RIGHT] else self.velocidade
 
@@ -137,6 +147,8 @@ class Player:
         self.atacando = True
         self.tempo_atq = self.duracao
         self.alvos_atingidos.clear()
+        self.som_ataque.play()
+        self.som_chicote.play()
 
     def _atualizar_timers_ataque(self, dt):
         if self.cooldown_atual > 0:
@@ -152,6 +164,7 @@ class Player:
         if self.tempo_invencivel <= 0:
             self.vida -= dano
             self.tempo_invencivel = 1.5  # 1.5 segundos invencível piscando
+            self.som_dano.play()
 
     def _atualizar_hitbox_ataque(self):
         if not self.atacando:
