@@ -12,6 +12,7 @@ class Player:
         self.rect = pygame.Rect(0, 0, 27 * ESCALA, 56 * ESCALA)   # sprite original é 27x56
         self.rect.center = (x, y)
         self.velocidade = 300
+        self.velocidade_atual = self.velocidade
         self.vida_maxima = 100
         self.vida = self.vida_maxima
         self.forca_pulo = -550
@@ -43,12 +44,13 @@ class Player:
 
         ## animação
         self.animacoes = {
-            "parado": self.carregar_animacao("player", 4),
+            "parado": self.carregar_animacao("player", 4),      # se você só tem player1 e player2, troque o 4 por 2
+            "correndo": self.carregar_animacao("correndo", 4),  # correndo1.png até correndo4.png
         }
         self.anim_atual = "parado"
         self.frame_atual = 0
         self.tempo_anim = 0.0
-        self.fps_anim = 3  # 3 quadros por segundo
+        self.fps_anims = {"parado": 3, "correndo": 10}  # quadros por segundo de cada animação
 
     def carregar_animacao(self, prefixo, quantidade):
         """Carrega prefixo1.png até prefixoN.png da pasta assets."""
@@ -60,17 +62,25 @@ class Player:
             frames.append(img)
         return frames
 
+    def _definir_animacao(self, nome):
+        """Troca a animação e reinicia o frame (evita IndexError quando as animações têm tamanhos diferentes)."""
+        if nome != self.anim_atual:
+            self.anim_atual = nome
+            self.frame_atual = 0
+            self.tempo_anim = 0.0
+
     def _atualizar_animacao(self, dt):
         frames = self.animacoes[self.anim_atual]
+        intervalo = 1 / self.fps_anims[self.anim_atual]
         self.tempo_anim += dt
-        if self.tempo_anim >= 1 / self.fps_anim:
-            self.tempo_anim -= 1 / self.fps_anim
+        if self.tempo_anim >= intervalo:
+            self.tempo_anim -= intervalo
             self.frame_atual = (self.frame_atual + 1) % len(frames)
 
     ## isso daqui atualiza a posição do personagem e capta o movimentos das teclas sem falar que aqui ele define o limie da tela e outros sistemas como gravidade
     def update(self, teclas, dt, plataformas=()):
         self._atualizar_timers_ataque(dt)
-        self._atualizar_animacao(dt)
+
         dx = 0
         if teclas[pygame.K_a]:
             dx -= 1
@@ -101,6 +111,13 @@ class Player:
         ## vou colocar um sistema que o personagem pare quando for atacar que nem no castlevania de 1986, mas isso se limita para os movimentos na horizontal
         if self.atacando and self.chao:
             dx = 0
+
+        ## escolhe a animação com base no movimento (precisa vir depois de todos os ajustes no dx)
+        if dx != 0 and self.chao:
+            self._definir_animacao("correndo")
+        else:
+            self._definir_animacao("parado")
+        self._atualizar_animacao(dt)
 
         ## aqui o eixo dy permanece em 0, pois usamos um sistema de gravidade pro pulo e o dy movia o personagem pelo plano usando o eixo y diretamente o que fazia a boneca "voar"
         ## sistema de colisao horizontal
@@ -137,6 +154,20 @@ class Player:
                     self.rect.top = plat.bottom
                     self.vel_y = 0
                 self.pos_y = float(self.rect.centery)
+
+        if not self.chao and self.vel_y >= 0:
+            sensor = self.rect.move(0, 1)
+            for plat in plataformas:
+                if sensor.colliderect(plat):
+                    self.chao = True
+                    self.vel_y = 0
+                    break
+
+        if self.rect.bottom >= ALTURA:
+            self.rect.bottom = ALTURA
+            self.pos_y = float(self.rect.centery)
+            self.vel_y = 0
+            self.chao = True
 
         if self.rect.bottom >= ALTURA:
             self.rect.bottom = ALTURA
