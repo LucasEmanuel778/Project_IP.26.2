@@ -51,6 +51,36 @@ No Linux/macOS, pode ser necessário usar python3 e pip3.
 
 
 ## Estrutura do Projeto:
+A estrutura atual separa os arquivos de código dos recursos externos, testes, documentação e ferramentas auxiliares.
+
+###
+Project_IP_26_2/
+├── main.py
+├── constants.py
+├── requirements.txt
+├── README.md
+├── assets/
+│   ├── fonts/
+│   ├── images/
+│   ├── npc/
+│   ├── sounds/
+│   └── prints/
+└── src/
+    ├── entities/
+    │   ├── player.py
+    │   ├── inimigos.py
+    │   ├── npcs.py
+    │   └── coletavel.py
+    ├── fases/
+    │   └── dados_fases.py
+    ├── managers/
+    │   ├── level_manager.py
+    │   ├── audio_manager.py
+    │   └── score_manager.py
+    └── ui/
+        └── telas.py
+
+
 - main.py: Arquivo principal, usado para executar a inicialização do jogo.
 - constants.py: constantes globais, como tamanho da tela, FPS, cores, caminho da fonte e nomes dos estados do jogo.
 - requirements.txt: dependências do projeto (pygame).
@@ -67,7 +97,7 @@ No Linux/macOS, pode ser necessário usar python3 e pip3.
 - sys: usada para encerrar o programa corretamente ao fechar o jogo.
 
 ### Ferramentas
-- Python 3: linguagem de programação do projeto.
+- Python 3.10+: linguagem de programação do projeto.
 - VSCode: editor de código usado no desenvolvimento.
 - Git e GitHub: controle de versão e trabalho em equipe, com branches e pull requests.
 - Discord e WhatsApp: comunicação e organização da equipe.
@@ -79,22 +109,25 @@ No Linux/macOS, pode ser necessário usar python3 e pip3.
 - A partida se estende até que toda a vida seja esgotada ou até que o jogador derrote o boss final (integral);
 - Os itens coletáveis ficam espalhados pelas fases:
 
-| Item | Cor | Efeito |
-|---|---|---|
-| Ponto | Dourado | +100 pontos |
-| Vida | Verde | Recupera 25 de vida (até o máximo de 100) |
-| Limite | Roxo | Aumenta a força do pulo (até um limite) |
-| Derivada | Laranja | +10 de dano no chicote |
-| Integral | Azul | +75 de velocidade (máximo de 600) |
+| Item | Efeito |
+|---|---|
+| Dourado | +100 pontos |
+| Verde | Recupera 25 de vida (até o máximo de 100) |
+| Limite | Aumenta a força do pulo (até um limite) |
+| Derivada | +10 de dano no chicote |
+| Integral | +75 de velocidade (máximo de 600) |
 
 
 ## Controles:
-- 'A': Andar para esquerda.
-- 'D': Andar para direita.
-- 'W': Pular.
-- 'K' ou Espaço: Atacar com o microfone.
-- 'E': Conversar com NPC.
-- 'P' ou ESC: Pausar e despausar.
+| Tecla | Ação |
+|---|---|
+| A / W / D | Movimentar |
+| K ou ESPAÇO | Chicotear |
+| E | Conversar com NPC |
+| P ou ESC | Pausar e Despausar |
+| ↑ / ↓ ou W / S | Navegar pelos menus |
+| ENTER | Confirmar opção no menu |
+| F11 | Tela cheia |
 
 
 ## Divisão de tarefas:
@@ -153,12 +186,13 @@ Lógica de spawn aleatório dos coletáveis.
 - Máquina de estados: A variável self.estado controla qual tela aparece e o que é atualizado.
 
 
-## Desafios e erros enfrentados:
-Inicialmente, a maior dificuldade foi aprender a usar as ferramentas necessárias na construção do jogo: pygame, organização em blocos (POO), Git e Github, pois tivemos pouco ou zero contato anteriormente.
-Durante a construção do projeto o desafio foi administrar o ritmo de desenvolvimento do jogo com a rotina de estudos para a semana de provas. 
+## Desafios, erros e lições aprendidas:
+### Qual foi o maior erro cometido durante o projeto? Como vocês lidaram com ele?
+Nosso maior erro foi demorar muito pra finalizar o projeto, deixamos passar os dias (claro, cada um com seus problemas pessoais), mas achamos que poderíamos acabar antes do que realmente terminamos. No final deu tudo certo e finalizamos a tempo.
 
+### Qual foi o maior desafio enfrentado durante o projeto? Como vocês lidaram com ele?
+Inicialmente, a maior dificuldade foi aprender a usar as ferramentas necessárias na construção do jogo: pygame, organização em blocos (POO), Git e Github, pois tivemos pouco ou zero contato anteriormente. Durante a construção do projeto o desafio foi administrar o ritmo de desenvolvimento do jogo com a rotina de estudos para a semana de provas. Lidamos da melhor maneira possível com aulas gratis no YouTube e com a assistência de colegas que já sabiam um pouco.
 
-## Lições aprendidas:
-- Trabalho em equipe e Git
-- Planejamento
-- Programação
+### Quais as lições aprendidas durante o projeto?
+Durante o projeto, desenvolvemos a noção de trabalho em equipe, que exige muita organização, resposabilidade e comunicação clara mesmo com divergências. Além disso, também evoluímos habilidades práticas em Python, Pygame, programação orientada a objetos, Git e GitHub. 
+
