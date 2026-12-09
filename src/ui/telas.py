@@ -78,8 +78,11 @@ class TelaMenu(TelaBotoes):
         self.fonte_titulo = pygame.font.SysFont("arial", 44, bold=True)
         self.fonte_dica = pygame.font.SysFont("arial", 16)
 
+        imagem = pygame.image.load("assets/images/tela_menu_principal.jpg").convert()
+        self.fundo = pygame.transform.scale(imagem, (LARGURA, ALTURA))
+
     def draw(self, tela):
-        tela.fill(PRETO)
+        tela.blit(self.fundo, (0, 0))
 
         # Título quebrado em duas linhas pra caber na tela
         linhas = ["Sabrina Doesn't Know", "How To Integrate"]
