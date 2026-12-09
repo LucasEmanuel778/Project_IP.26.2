@@ -2,7 +2,31 @@
 # Sabrina Doesn't Know How To Integrate
 
 ## Descrição do Projeto:
-A 2D game inspired by Sabrina Carpenter, featuring character movement and 3 unique collectibles. Developed as a college project. This project will be based on "classicvania"-style games—for instance, the original 1986 *Castlevania*. The game will feature a combat system centered on defeating iconic enemies, such as integrals, limits, and derivatives. Standing against these fearsome creatures, which seek to invade the earthly realm, will be our heroine: Sabrina Carpenter.
+Um jogo 2D inspirado na cantora Sabrina Carpenter, que conta com movimentação de personagem e 3 itens colecionáveis ​​exclusivos. Desenvolvido como um projeto acadêmico, o jogo baseia-se em títulos no estilo "classicvania", como o *Castlevania* original de 1986. A mecânica de combate gira em torno de derrotar inimigos icônicos, como integrais, limites e derivadas. Para enfrentar essas criaturas temíveis, que buscam invadir o plano terreno, teremos nossa heroína: Sabrina Carpenter.
+
+
+## Como executar o projeto:
+Passo a passo
+1. **Baixe o projeto.** Clone o repositório ou baixe o ZIP pelo botão verde “Code” do GitHub e extraia:
+
+```bash
+git clone https://github.com/LucasEmanuel778/Project_IP.26.2.git
+cd Project_IP.26.2-main
+```
+
+2. **Instale as dependências:**
+
+```bash
+pip install -r requirements.txt
+```
+
+3. **Execute o jogo:**
+
+```bash
+python main.py
+```
+
+No Linux/macOS, pode ser necessário usar python3 e pip3.
 
 
 ## Participantes do Projeto:
@@ -15,46 +39,62 @@ A 2D game inspired by Sabrina Carpenter, featuring character movement and 3 uniq
 
 
 ## Capturas de tela:
+
 ### Tela inicial do jogo
-    print
+![Tela inicial](assets/prints/menu.png)
+
 ### Jogabilidade
-    print
+![Jogabilidade](assets/prints/jogabilidade.png)
+
 ### Tela final do jogo
-    print
+![Tela de Game Over](assets/prints/game_over.png)
 
 
 ## Estrutura do Projeto:
 - main.py: Arquivo principal, usado para executar a inicialização do jogo.
-- ...
+- constants.py: constantes globais, como tamanho da tela, FPS, cores, caminho da fonte e nomes dos estados do jogo.
+- requirements.txt: dependências do projeto (pygame).
+- src/entities/: os objetos que existem dentro do jogo (Sabrina, inimigos, npcs e coletáveis).
+- src/fases/dados_fases.py: os dados dos 5 cenários (imagem de fundo, plataformas, coletáveis e inimigos).
+- src/managers/: classes que gerenciam partes do jogo (cenário, sons e hud).
+- src/ui/telas.py: as telas com botões.
+- assets/: pasta para guardar arquivos que são usados no jogo (fonte, imagens, animações, efeitos).
 
 
 ## Ferramentas utilizadas:
 ### Bibliotecas
-- pygame: Usado para...
-- time:
-- random: Essencial para a aleatorizar...
-- ...
+- pygame: biblioteca principal do jogo. Usada para criar a janela, desenhar na tela (sprites, plataformas, HUD e menus), tratar os eventos de teclado e mouse, controlar o FPS e o tempo (pygame.time), detectar colisões (pygame.Rect) e tocar música e efeitos sonoros (pygame.mixer).
+- sys: usada para encerrar o programa corretamente ao fechar o jogo.
 
 ### Ferramentas
-- VSCode:
-- Discord:
-- YouTube:
-- GitHub: Usado para a criação de um repositório no qual todos os membros da equipe tinham acesso para atualizar o código.
-- (programa pra criar artes):
-- Git
-- Linguagem: Python 3.13
+- Python 3: linguagem de programação do projeto.
+- VSCode: editor de código usado no desenvolvimento.
+- Git e GitHub: controle de versão e trabalho em equipe, com branches e pull requests.
+- Discord e WhatsApp: comunicação e organização da equipe.
 
 
 ## Regras do Jogo:
+- Sabrina precisa atravessar os cenários da UFPE (CIn, NIATE, CCEN, corredores e sala de aula) derrotando os inimigos, coletando itens e sobrevivendo, enquanto acumula o máximo de pontos;
 - O jogador controla a Sabrina Carpenter que inicia a partida com uma quantidade definida de vidas;
-- A partida se estende até que todas as vidas sejam esgotadas ou até que o jogador derrote o boss final (integral);
-- ...
+- A partida se estende até que toda a vida seja esgotada ou até que o jogador derrote o boss final (integral);
+- Os itens coletáveis ficam espalhados pelas fases:
+
+| Item | Cor | Efeito |
+|---|---|---|
+| Ponto | Dourado | +100 pontos |
+| Vida | Verde | Recupera 25 de vida (até o máximo de 100) |
+| Limite | Roxo | Aumenta a força do pulo (até um limite) |
+| Derivada | Laranja | +10 de dano no chicote |
+| Integral | Azul | +75 de velocidade (máximo de 600) |
 
 
 ## Controles:
 - 'A': Andar para esquerda.
 - 'D': Andar para direita.
-- ...
+- 'W': Pular.
+- 'K' ou Espaço: Atacar com o microfone.
+- 'E': Conversar com NPC.
+- 'P' ou ESC: Pausar e despausar.
 
 
 ## Divisão de tarefas:
@@ -95,20 +135,30 @@ Lógica de spawn aleatório dos coletáveis.
 
 
 ## Conceitos aprendidos durante a disciplina utilizados no jogo:
-- Laço de repetição:
-- Função:
-- Dicionário:
-- Classes:
-- Orientação a Objetos:
-- Importação de módulos:
-- Herança:
-- Polimorfismo:
-- ...
+- Variáveis e tipos de dados: vida (int), pos_x e vel_y (float) no player.py, olhando_direita e atacando (bool), nomes dos NPCs (str).
+- Condicionais: Colisões do player, troca de estados do jogo (menu, jogando, pausado, game over), checagem se a vida chegou a 0.
+- Laços de repetição: O while self.rodando do loop principal em main.py, e for para percorrer plataformas, inimigos e coletáveis a cada frame.
+- Funções: Métodos como update(), draw(), tomar_dano() e aplicar_efeito(), que devolve os pontos ganhos.
+- Listas: self.plataformas, self.coletaveis, self.inimigos e a lista de falas dos NPCs.
+- List comprehension: Remoção dos itens coletados e dos inimigos mortos ([item for item in self.coletaveis if not item.coletado]).
+- Tuplas: Coordenadas (x, y) e as falas dos NPCs no formato ("Daniel", "texto").
+- Dicionários: FASES em dados_fases.py, cada cenário em level_manager.py, MAPA_COLETAVEIS e EFEITOS do AudioManager.
+- Conjuntos: alvos_atingidos no player, para um mesmo golpe não acertar o mesmo inimigo várias vezes.
+- Strings e f-strings: Textos da HUD, como f"Pontos: {self.pontos}".
+- Módulos e organização em pastas: Código dividido em entities, managers, fases e ui, usando import entre os arquivos.
+- Constantes: constants.py com tamanho da tela, FPS, cores e nomes dos estados.
+- Orientação a objetos: Player, Inimigo, NPC, Game, LevelManager, AudioManager, ScoreManager.
+- Herança e polimorfismo: Coletavel é a classe base e ColetavelPulo, ColetavelDano etc. herdam dela, cada uma com seu próprio aplicar_efeito().
+- Bibliotecas externas: pygame para janela, imagens, sons, eventos e colisões.
+- Máquina de estados: A variável self.estado controla qual tela aparece e o que é atualizado.
 
 
 ## Desafios e erros enfrentados:
-
+Inicialmente, a maior dificuldade foi aprender a usar as ferramentas necessárias na construção do jogo: pygame, organização em blocos (POO), Git e Github, pois tivemos pouco ou zero contato anteriormente.
+Durante a construção do projeto o desafio foi administrar o ritmo de desenvolvimento do jogo com a rotina de estudos para a semana de provas. 
 
 
 ## Lições aprendidas:
-
+- Trabalho em equipe e Git
+- Planejamento
+- Programação
