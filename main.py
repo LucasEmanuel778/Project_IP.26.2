@@ -28,7 +28,7 @@ class Game:
     def __init__(self):
         pygame.init()
 
-        self.tela = pygame.display.set_mode((LARGURA, ALTURA))
+        self.tela = pygame.display.set_mode((LARGURA, ALTURA), pygame.SCALED)
         pygame.display.set_caption(TITULO)
         self.clock = pygame.time.Clock()
         self.fonte_debug = pygame.font.Font(FONTE, 20)
@@ -109,6 +109,10 @@ class Game:
 
             if event.type == pygame.QUIT:
                 self.rodando = False
+
+            # F11 deixa o jogo em tela cheia
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_F11:
+                pygame.display.toggle_fullscreen()
 
             # Menu inicial
             if self.estado == ESTADO_MENU:
