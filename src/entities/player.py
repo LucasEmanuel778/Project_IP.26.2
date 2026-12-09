@@ -107,13 +107,13 @@ class Player:
         self._atualizar_hitbox_ataque()
 
     def colisao_horizontal(self, dx, plataformas):
-    for plat in plataformas:
-        if self.rect.colliderect(plat):
-            if dx > 0:
-                self.rect.right = plat.left
-            elif dx < 0:
-                self.rect.left = plat.right
-            self.pos_x = float(self.rect.centerx)
+        for plat in plataformas:
+            if self.rect.colliderect(plat):
+                if dx > 0:
+                    self.rect.right = plat.left
+                elif dx < 0:
+                    self.rect.left = plat.right
+                self.pos_x = float(self.rect.centerx)
 
     def colisao_vertical(self, plataformas):
         for plat in plataformas:
