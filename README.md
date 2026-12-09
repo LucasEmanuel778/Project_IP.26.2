@@ -2,25 +2,45 @@
 # Sabrina Doesn't Know How To Integrate
 
 ## Descrição do Projeto:
-Um jogo 2D inspirado na cantora Sabrina Carpenter, que conta com movimentação de personagem e 3 itens colecionáveis ​​exclusivos. Desenvolvido como um projeto acadêmico, o jogo baseia-se em títulos no estilo "classicvania", como o *Castlevania* original de 1986. A mecânica de combate gira em torno de derrotar inimigos icônicos, como integrais, limites e derivadas. Para enfrentar essas criaturas temíveis, que buscam invadir o plano terreno, teremos nossa heroína: Sabrina Carpenter.
+Um jogo 2D inspirado na cantora Sabrina Carpenter, que conta com movimentação de personagem e 5 itens colecionáveis ​​exclusivos. Desenvolvido como um projeto acadêmico, o jogo baseia-se em títulos no estilo "classicvania", como o *Castlevania* original de 1986. A mecânica de combate gira em torno de derrotar inimigos icônicos, como integrais, limites e derivadas. Para enfrentar essas criaturas temíveis, que buscam invadir o plano terreno, teremos nossa heroína: Sabrina Carpenter.
 
 
 ## Como executar o projeto:
 Passo a passo
-1. **Baixe o projeto.** Clone o repositório ou baixe o ZIP pelo botão verde “Code” do GitHub e extraia:
+
+1. Verifique se você tem o Python instalado
+Abra o terminal e rode:
+```bash
+python --version
+```
+Se não tiver instalado ou estiver em uma versão antiga, instale pelo terminal:
+* **Windows:**
+  ```bash
+  winget install --id Python.Python.3.12 -e
+  ```
+* **Linux (Ubuntu/Debian):**
+  ```bash
+  sudo apt update && sudo apt install python3.12 python3.12-venv -y
+  ```
+* **macOS:**
+  ```bash
+  brew install python@3.12
+  ```
+
+2. **Baixe o projeto.** Clone o repositório ou baixe o ZIP pelo botão verde “Code” do GitHub e extraia:
 
 ```bash
 git clone https://github.com/LucasEmanuel778/Project_IP.26.2.git
 cd Project_IP.26.2-main
 ```
 
-2. **Instale as dependências:**
+3. **Instale as dependências:**
 
 ```bash
 pip install -r requirements.txt
 ```
 
-3. **Execute o jogo:**
+4. **Execute o jogo:**
 
 ```bash
 python main.py
@@ -53,7 +73,7 @@ No Linux/macOS, pode ser necessário usar python3 e pip3.
 ## Estrutura do Projeto:
 A estrutura atual separa os arquivos de código dos recursos externos, testes, documentação e ferramentas auxiliares.
 
-###
+```text
 Project_IP_26_2/
 ├── main.py
 ├── constants.py
@@ -79,6 +99,7 @@ Project_IP_26_2/
     │   └── score_manager.py
     └── ui/
         └── telas.py
+```
 
 
 - main.py: Arquivo principal, usado para executar a inicialização do jogo.
