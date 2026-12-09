@@ -114,7 +114,7 @@ class Player:
                 elif dx < 0:
                     self.rect.left = plat.right
                 self.pos_x = float(self.rect.centerx)
-                
+
     def colisao_vertical(self, plataformas):
         for plat in plataformas:
             if self.rect.colliderect(plat):
