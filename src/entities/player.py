@@ -12,7 +12,8 @@ class Player:
         self.rect = pygame.Rect(0, 0, 27 * ESCALA, 56 * ESCALA)   # sprite original é 27x56
         self.rect.center = (x, y)
         self.velocidade = 300
-        self.vida = 100
+        self.vida_maxima = 100
+        self.vida = self.vida_maxima
         self.forca_pulo = -550
         self.dano_chicote = 10
         self.vel_y = 0.0

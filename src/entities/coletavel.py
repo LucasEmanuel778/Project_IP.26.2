@@ -89,7 +89,5 @@ class ColetavelVida(Coletavel):
     
     def aplicar_efeito(self, player):
         barulho_coletaveis.play()
-        player.vida = min(100, player.vida + 25)
+        player.vida = min(player.vida_maxima, player.vida + 25)
         return super().aplicar_efeito(player)
-  
-        

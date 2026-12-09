@@ -1,4 +1,3 @@
-
 import sys
 import pygame
 
@@ -284,6 +283,9 @@ class Game:
             # Diálogos dos NPCs
             for npc in self.npcs:
                 npc.desenhar_dialogo(self.tela)
+
+            # HUD (pontos e barra de vida) - desenhada por cima do jogo
+            self.score.draw(self.tela, self.player.vida, self.player.vida_maxima)
 
             # Tela de pausa
             if self.estado == ESTADO_PAUSADO:
