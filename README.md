@@ -86,6 +86,7 @@ Project_IP_26_2/
 │   ├── npc/
 │   ├── pilar/
 │   ├── sounds/
+    ├── fases/
 │   └── prints/
 └── src/
     ├── entities/
@@ -94,14 +95,13 @@ Project_IP_26_2/
     │   ├── npcs.py
     │   ├── boss.py
     │   └── coletavel.py
-    ├── fases/
-    │   └── dados_fases.py
     ├── managers/
     │   ├── level_manager.py
-    │   ├── audio_manager.py
-    │   └── score_manager.py
+    │   └── audio_manager.py
     └── ui/
-        └── telas.py
+        ├── telas.py
+        └── score_manager.py
+
 ```
 
 

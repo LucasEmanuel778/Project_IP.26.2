@@ -13,7 +13,7 @@ from constants import (
 from src.entities.player import Player
 from src.ui.telas import TelaMenu, TelaPausa, TelaGameOver
 from src.managers.audio_manager import AudioManager
-from src.managers.score_manager import ScoreManager
+from src.ui.score_manager import ScoreManager
 from src.managers.level_manager import LevelManager
 from src.entities.inimigos import Inimigo
 from src.entities.npcs import NPC

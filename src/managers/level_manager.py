@@ -1,6 +1,6 @@
 import pygame
 from constants import LARGURA, ALTURA
-from src.fases.dados_fases import FASES
+from assets.fases.dados_fases import FASES
 from src.entities.inimigos import Inimigo
 from src.entities.coletavel import (
     ColetavelPulo, ColetavelDano, ColetavelVelocidade,
