@@ -129,8 +129,10 @@ class PilarEscuridao:
 class Boss:
     def __init__(self, x, y):
 
-        # Definindo a posição e tamanho do boss:
-        self.rect = pygame.Rect(x, y, 80, 120)
+        # Definindo a posição e tamanho do boss (1,5x maior que 80x120):
+        largura = int(80 * 1.5)   # 120
+        altura = int(120 * 1.5)   # 180
+        self.rect = pygame.Rect(x, y - (altura - 120), largura, altura)
         self.pos_x = float(x)
 
         # Sprites de cada fase da batalha (e a versão branca do flash de dano):

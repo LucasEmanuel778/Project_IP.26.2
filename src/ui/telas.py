@@ -86,9 +86,22 @@ class TelaMenu(TelaBotoes):
 
         # Título quebrado em duas linhas pra caber na tela
         linhas = ["Sabrina Doesn't Know", "How To Integrate"]
+        espessura = 3  # grossura do contorno em pixels
+
         for i, linha in enumerate(linhas):
+            centro = (LARGURA // 2, 120 + i * 55)
+
+            # Desenha o contorno preto ao redor
+            contorno = self.fonte_titulo.render(linha, True, PRETO)
+            for dx in range(-espessura, espessura + 1):
+                for dy in range(-espessura, espessura + 1):
+                    if dx != 0 or dy != 0:
+                        pos_contorno = contorno.get_rect(center=(centro[0] + dx, centro[1] + dy))
+                        tela.blit(contorno, pos_contorno)
+
+            # Desenha o texto dourado por cima
             texto = self.fonte_titulo.render(linha, True, DOURADO)
-            tela.blit(texto, texto.get_rect(center=(LARGURA // 2, 120 + i * 55)))
+            tela.blit(texto, texto.get_rect(center=centro))
 
         self.draw_botoes(tela)
 
