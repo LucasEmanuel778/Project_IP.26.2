@@ -1,0 +1,360 @@
+import pygame
+import random
+from constants import ALTURA, LARGURA, VERMELHO, CINZA
+
+class Espinho:
+    def __init__(self, x):
+        self.largura = 40
+        self.altura = 180
+        self.dano = 20
+
+        self.rect = pygame.Rect(x, ALTURA - self.altura, self.largura, self.altura)
+
+    def draw(self, tela, ativo):
+        if ativo:
+            pygame.draw.polygon(tela, (150, 0 , 50), [
+                (self.rect.left, self.rect.bottom),
+                (self.rect.centerx, self.rect.top),
+                (self.rect.right, self.rect.bottom)
+            ])
+        
+        else:
+            pygame.draw.rect(tela, VERMELHO, (self.rect.x, ALTURA - 8, self.largura, 8))
+
+class PilarEscuridao:
+    def __init__(self, x):
+        self.largura = 120
+        self.dano = 30
+
+        self.rect = pygame.Rect(
+            x, 0, self.largura, ALTURA
+        )
+
+        # codigo para carregar as spriters
+        self.frames = []
+
+        for i in range(4):
+            imagem = pygame.image.load(f"assets/pilar/pilar_{i}.png").convert_alpha()
+
+            largura, altura = imagem.get_size()
+
+            # recortar as margens superiores e inferiores
+            corte_topo = int(altura * 0.10)
+            corte_base = int(altura * 0.13)
+
+            imagem = imagem.subsurface(pygame.Rect(0,corte_topo,largura,altura - corte_topo - corte_base)).copy()
+
+            # faz a imagem ocupar do teto ao chão
+            imagem = pygame.transform.scale(imagem, (self.largura, ALTURA + 45))
+            
+            self.frames.append(imagem)
+
+        # controle da animação
+        self.frame_atual = 0
+        self.tempo_animacao = 0
+        self.velocidade_animacao = 0.1
+
+    def update(self, dt):
+        self.tempo_animacao += dt
+
+        while self.tempo_animacao >= self.velocidade_animacao:
+
+            self.tempo_animacao -= self.velocidade_animacao
+
+            self.frame_atual += 1
+
+            if self.frame_atual >= len(self.frames):
+                self.frame_atual = 0
+
+    def draw(self, tela, ativo):
+
+        if ativo:
+            tela.blit(
+                self.frames[self.frame_atual],
+                (self.rect.x, self.rect.y + 20 - 40)
+            )
+
+        else:
+            # pequeno aviso antes do ataque:
+            pygame.draw.rect(
+                tela, (180, 0, 255), self.rect, 2
+            )
+class Boss:
+    def __init__(self, x, y):
+
+        # Definindo a posição e tamanho do boss:
+        self.rect = pygame.Rect(x, y, 80, 120)
+        self.pos_x = float(x)
+
+        # Nome do Boss:
+        self.nome = "Calculus, o Tomo Maldito"
+        self.fonte_nome = pygame.font.SysFont("georgia", 24, bold = True)
+        
+        # Frase embaixo da barra de vida:
+        self.frase = "∫ O conhecimento tem seu preço. ∞"
+        self.fonte_frase = pygame.font.SysFont( "georgia", 16, italic = True)
+        
+        # Definindo os atributos do Boss
+        self.hp_maximo = 300
+        self.hp = self.hp_maximo
+        self.velocidade = 120
+        self.dano = 25
+        self.direcao = -1
+
+        # Criando a gravidade do Boss
+        self.vel_y = 0
+        self.gravidade = 1200
+
+        # Agora, criando o sistema de combate:
+        self.tempo_flash = 0
+        self.cooldown = 2.0
+        self.cooldown_atual = 0
+
+        # Fases da batalha:
+        self.fase = 1
+
+        # Desenvolvimento da inteligência e comportamento do boss:
+        self.estado = "movimentando"
+        self.tempo_estado = 3.0
+        self.ataque_atual = None
+        self.ultimo_ataque = None
+        self.distancia_minima = 150
+
+        # Desenvolvimento dos ataques especiais ativos:
+        self.espinhos = []
+        self.pilar = None
+
+        # Efeitos sonoros do Boss:     
+        self.som_preparacao = pygame.mixer.Sound("assets/sounds/boss/preparacao.wav")
+        self.som_espinhos = pygame.mixer.Sound("assets/sounds/boss/espinhos.wav")
+        self.som_pilar = pygame.mixer.Sound("assets/sounds/boss/pilar.wav")
+        self.som_dano_boss = pygame.mixer.Sound("assets/sounds/boss/dano_boss.wav")
+        self.som_segunda_fase_boss = pygame.mixer.Sound("assets/sounds/boss/segunda_fase_boss.wav")
+        self.som_morte_boss = pygame.mixer.Sound("assets/sounds/boss/morte_boss.wav")
+
+        # Ajustando o volume dos efeitos:
+        self.som_preparacao.set_volume(0.4)
+        self.som_espinhos.set_volume(0.4)
+        self.som_pilar.set_volume(0.4)
+        self.som_dano_boss.set_volume(0.3)
+        self.som_segunda_fase_boss.set_volume(0.4)
+        self.som_morte_boss.set_volume(0.4)
+
+    def tomar_dano(self, dano):
+        self.hp -= dano
+        self.som_dano_boss.play()
+        self.tempo_flash = 0.15
+    
+        if self.hp < 0:
+            self.hp = 0
+            self.som_morte_boss.play()
+    
+    def movimentar (self, dt, player):
+        distancia = player.rect.centerx - self.rect.centerx
+
+        if distancia > 0:
+            self.direcao = 1
+        else:
+            self.direcao = -1
+
+        if abs(distancia) > self.distancia_minima:
+            self.pos_x += self.velocidade * self.direcao * dt
+
+        self.rect.x = round(self.pos_x)
+
+        #Colocando os limitesa do cenário
+        if self.rect.left < 0:
+            self.rect.left = 0
+            self.pos_x = float(self.rect.x)
+
+        elif self.rect.right > LARGURA:
+            self.rect.right = LARGURA
+            self.pos_x = float(self.rect.x)
+    
+    def escolher_ataque(self):
+        ataques = ["espinhos", "pilar"]
+
+        if self.ultimo_ataque in ataques:
+            ataques.remove(self.ultimo_ataque)
+
+        self.ataque_atual = random.choice(ataques)
+        self.ultimo_ataque = self.ataque_atual
+    
+    def gerar_espinhos(self):
+        self.espinhos = []
+
+        for x in range(40, LARGURA - 40, 120):
+            espinho = Espinho(x)
+            
+            if self.fase == 2:
+                espinho.dano = 25
+
+            self.espinhos.append(espinho)
+    
+    def gerar_pilar(self):
+        if self.direcao == 1:
+            x = self.rect.right + 10
+        else:
+            x = self.rect.left - 130
+
+        x = max(0, min(x, LARGURA - 120))
+
+        self.pilar = PilarEscuridao(x)
+        if self.fase == 2:
+            self.pilar.dano = 40
+    
+    def verificar_fase(self):
+        if self.fase == 1 and self.hp <= self.hp_maximo / 2:
+            self.fase = 2
+            self.som_segunda_fase_boss.play()
+            self.velocidade = 180
+            self.dano = 35
+
+            self.frase = "∞ O infinito não terá piedade. ∞"
+
+            print("Calculus entrou na segunda fase!")
+    
+    def update(self, dt, player, plataformas):
+
+        if self.hp <= 0:
+            return
+
+        self.verificar_fase()
+        
+        if self.tempo_flash > 0:
+            self.tempo_flash -= dt
+
+        self.tempo_estado -= dt
+
+        # Estado de movimentação
+        if self.estado == "movimentando":
+            self.movimentar(dt, player)
+
+            if self.tempo_estado <= 0:
+                self.escolher_ataque()
+
+                if self.ataque_atual == "espinhos":
+                    self.gerar_espinhos()
+
+                elif self.ataque_atual == "pilar":
+                    self.gerar_pilar()
+
+                self.estado = "preparando"
+                self.som_preparacao.play()
+                self.tempo_estado = 1.0 if self.fase == 1 else 0.7
+        
+        # Estado de preparação
+        elif self.estado == "preparando":
+
+            if self.tempo_estado <= 0:
+                self.estado = "atacando"
+                if self.ataque_atual == "espinhos":
+                    self.som_espinhos.play()
+
+                elif self.ataque_atual == "pilar":
+                    self.som_pilar.play()
+                self.tempo_estado = 1.5 if self.fase == 1 else 2.0
+
+                print("Ataque:", self.ataque_atual)
+
+        # Estado de ataque
+        elif self.estado == "atacando":
+
+            if self.ataque_atual == "espinhos":
+                for espinho in self.espinhos:
+                    if espinho.rect.colliderect(player.rect):
+                        player.tomar_dano(espinho.dano)
+
+            
+            elif self.ataque_atual == "pilar":
+                if self.pilar is not None:
+                    self.pilar.update(dt)
+
+                    if self.pilar.rect.colliderect(player.rect):
+                        player.tomar_dano(self.pilar.dano)
+            
+            if self.tempo_estado <= 0:
+                self.espinhos.clear()
+                self.pilar = None
+                self.estado = "recuperando"
+                self.tempo_estado = 1.0 if self.fase == 1 else 0.6
+
+        # Estado de recuperação
+        elif self.estado == "recuperando":
+
+            if self.tempo_estado <= 0:
+                self.estado = "movimentando"
+                self.tempo_estado = 3.0 if self.fase == 1 else 1.5
+
+    def draw(self, tela):
+        if self.tempo_flash > 0:
+            cor = CINZA
+
+        elif self.estado == "preparando":
+            cor = (255, 165, 0)
+
+        elif self.estado == "atacando":
+            cor = (128, 0, 128)
+
+        elif self.estado == "recuperando":
+            cor = (0, 0, 255)
+
+        else:
+            cor = VERMELHO    
+
+        pygame.draw.rect(tela, cor, self.rect)
+
+        if self.ataque_atual == "espinhos":
+
+            if self.estado in ("preparando", "atacando"):
+
+                for espinho in self.espinhos:
+                    espinho.draw(tela,self.estado == "atacando")
+        elif self.ataque_atual == "pilar":
+                if self.pilar is not None:
+                    if self.estado in ("preparando", "atacando"):
+                        self.pilar.draw(tela, self.estado == "atacando")
+
+    def desenhar_barra_vida(self, tela):
+
+        largura = 400
+        altura = 24
+
+        x = (LARGURA - largura) // 2
+        y = 40
+
+        # Nome do Boss acima da barra
+        texto_nome = self.fonte_nome.render(self.nome, True, (200, 170, 100))
+
+        posicao_nome = texto_nome.get_rect(center=(LARGURA // 2, y - 18))
+
+        tela.blit(texto_nome, posicao_nome)
+
+        # fundo da barra de vida
+        pygame.draw.rect(tela, (40, 20, 30), (x, y, largura, altura))
+
+        # Quantidade de segmentos:
+        segmentos = 30
+        largura_segmento = largura / segmentos
+
+        proporcao = self.hp / self.hp_maximo
+
+        if self.fase == 1:
+            cor_vida = (190, 20, 50)
+        else:
+            cor_vida = (147, 51, 234)
+
+        # agora, vou desenhar os segmentos de vida:
+        for i in range(segmentos):
+            if i / segmentos < proporcao:
+                pygame.draw.rect(tela, cor_vida, (int(x + i * largura_segmento), y + 3, int (largura_segmento) - 2, altura - 6))
+
+        # colocando uma borda dourada:
+        pygame.draw.rect(tela, (200, 170, 100), (x, y, largura, altura), 2)
+
+       # Frase abaixo da barra de vida
+        texto_frase = self.fonte_frase.render(self.frase, True, (185, 155, 206))
+
+        posicao_frase = texto_frase.get_rect(center=(LARGURA // 2, y + altura + 15))
+
+        tela.blit(texto_frase, posicao_frase)

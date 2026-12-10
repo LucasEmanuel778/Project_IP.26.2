@@ -36,7 +36,7 @@ class NPC:
 
         self.frame_atual = 0
         self.ultimo_frame = pygame.time.get_ticks()
-        self.velocidade_animacao = 350
+        self.velocidade_animacao = 500
 
     def update(self, player):
         self.proximo = self.area_interacao.colliderect(player.rect)
@@ -94,9 +94,10 @@ class NPC:
             return
 
         largura = tela.get_width()
-
-        caixa = pygame.Rect(20, 20, largura - 40, 100)
-
+        altura = tela.get_height()
+        
+        caixa = pygame.Rect(20, int(altura * 0.15), largura - 40, 100)
+        
         pygame.draw.rect(tela, (25, 25, 35), caixa)
         pygame.draw.rect(tela, (200, 170, 100), caixa, 2)
 

@@ -6,6 +6,7 @@ from src.entities.coletavel import (
     ColetavelPulo, ColetavelDano, ColetavelVelocidade,
     ColetavelPonto, ColetavelVida
 )
+from src.entities.boss import Boss
 
 MAPA_COLETAVEIS = {
     "pulo": ColetavelPulo,
@@ -44,8 +45,10 @@ class LevelManager:
                 "plataformas": plataformas,
                 "coletaveis": coletaveis,
                 "inimigos": inimigos,
+                "boss": None,
             })
 
+        self.cenarios[-1]["boss"] = Boss(LARGURA - 150, ALTURA - 120)
         self.cenario_atual = self.cenarios[0]
 
     def avancar_direita(self):
