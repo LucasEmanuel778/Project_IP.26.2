@@ -48,6 +48,9 @@ class Game:
         self.score = ScoreManager()
         self.level_manager = LevelManager()
 
+        self.som_vitoria = pygame.mixer.Sound("assets/sounds/mixkit-video-game-win-2016.wav")
+        self.som_derrota = pygame.mixer.Sound("assets/sounds/mixkit-arcade-retro-game-over-213.wav")
+
         self.inicializar_objetos()
 
     def inicializar_objetos(self):
@@ -58,6 +61,8 @@ class Game:
 
         self.player = Player(120, ALTURA - 60)
 
+        self.som_fim_tocado = False
+        
         self.texto_aviso = ""
         self.exibindo_aviso = False
 
@@ -303,11 +308,19 @@ class Game:
                 self.tela_game_over.selecionado = 0
                 self.estado = ESTADO_GAME_OVER
 
-            # Vitória: o boss foi derrotado
+                if not self.som_fim_tocado:
+                    self.som_derrota.play(loops=0)
+                    self.som_fim_tocado = True
+
+            # Vitória
             elif self.boss is not None and self.boss.hp <= 0:
                 self.tela_vitoria.selecionado = 0
                 self.estado = ESTADO_VITORIA
 
+                if not self.som_fim_tocado:
+                    self.som_vitoria.play(loops=0)
+                    self.som_fim_tocado = True
+        
     def desenhar(self):
 
         self.tela.fill(PRETO)
