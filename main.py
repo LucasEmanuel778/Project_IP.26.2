@@ -233,6 +233,7 @@ class Game:
             for item in self.coletaveis:
                 if not item.coletado and self.player.rect.colliderect(item.rect):
                     self.score.adicionar(item.aplicar_efeito(self.player))
+                    self.score.registrar_coletavel(item)
                     if item.mensagem:
                         self.texto_aviso = item.mensagem
                         self.exibindo_aviso = True
