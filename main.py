@@ -248,7 +248,7 @@ class Game:
             # Sistema de inimigos e combate
             for inimigo in self.inimigos:
 
-                inimigo.update(dt, self.plataformas)
+                inimigo.update(dt, self.plataformas, self.player)
 
                 # Player ataca inimigo
                 if self.player.atacando and self.player.hitbox_atq:
