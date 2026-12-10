@@ -64,7 +64,8 @@ No Linux/macOS, pode ser necessário usar python3 e pip3.
 ![Tela inicial](assets/prints/menu.png)
 
 ### Jogabilidade
-![Jogabilidade](assets/prints/jogabilidade.png)
+![Jogabilidade1](assets/prints/jogabilidade1.png)
+![Jogabilidade2](assets/prints/jogabilidade2.png)
 
 ### Tela final do jogo
 ![Tela de Game Over](assets/prints/game_over.png)
