@@ -1,12 +1,9 @@
 import pygame
 from constants import (ALTURA, LARGURA)
 
-TIPOS = ("limite", "derivada", "integral")  # cada tipo usa assets/images/<tipo>.png
+TIPOS = ("limite", "derivada", "integral")
 PASTA_SPRITES = "assets/images"
 
-# O desenho deve ser espelhado quando o inimigo anda para a esquerda? (o desenho original olha para a direita)
-# Os três sprites atuais são símbolos sem rosto ("lim x→∞", "f dx" e o sinal de integral). Espelhar inverte as
-# letras e a seta do "lim", por isso ficou False. Se você redesenhar com rosto, mude para True.
 ESPELHAR_AO_VIRAR = {
     "limite": False,
     "derivada": False,
@@ -17,16 +14,12 @@ _cache_sprites = {}  # lê cada arquivo só uma vez
 
 
 def carregar_sprites(tipo):
-    """Devolve as 4 versões do sprite: normal/flash (branco de dano) e virado para cada lado."""
     if tipo not in _cache_sprites:
         img = pygame.image.load(f"{PASTA_SPRITES}/{tipo}.png")
-        # convert_alpha só funciona depois que a janela foi criada; se ainda não foi, usa a imagem como está
         if pygame.display.get_surface() is not None:
             img = img.convert_alpha()
-        # silhueta branca do desenho, usada no "flash" quando o inimigo toma dano
         flash = pygame.mask.from_surface(img).to_surface(setcolor=(255, 255, 255, 255), unsetcolor=(0, 0, 0, 0))
         _cache_sprites[tipo] = {
-            # chave = (está piscando?, está espelhado?)
             (False, False): img,
             (False, True): pygame.transform.flip(img, True, False),
             (True, False): flash,
@@ -48,14 +41,14 @@ class Inimigo:
         self.vel_y = 0
         self.gravidade = 1200
         self.hp = 30
-        self.plataforma_atual = None  # Plataforma onde o inimigo está atualmente
+        self.plataforma_atual = None  # Plataforma onde o inimigo ta
         self.tempo_flash = 0
         self.tempo_stun = 0
 
     def tomar_dano(self, dano):
         self.hp -= dano
-        self.tempo_flash = 0.15  # Tempo de flash em segundos
-        self.tempo_stun = 0.1  # Tempo de stun em segundos
+        self.tempo_flash = 0.15  # Tempo de flash
+        self.tempo_stun = 0.1  # Tempo de stun
 
     def update(self, dt, plataformas):
         # verifica se o bicho n tomou stun, se ele tomou, ele para, se não, ele continua andando
@@ -64,7 +57,7 @@ class Inimigo:
 
         self.vel_y += self.gravidade * dt
         self.rect.y += self.vel_y * dt
-        self.plataforma_atual = None  # Reseta para verificar neste frame
+        self.plataforma_atual = None
 
         if self.tempo_flash > 0:
             self.tempo_flash -= dt
@@ -102,8 +95,6 @@ class Inimigo:
             self.vel_y = 0
 
     def draw(self, tela):
-        # espelha o desenho quando anda para a esquerda (só nos tipos marcados em ESPELHAR_AO_VIRAR)
         espelhar = ESPELHAR_AO_VIRAR[self.tipo] and self.direcao == -1
         img = self.sprites[(self.tempo_flash > 0, espelhar)]
-        # alinha pelos pés: o sprite fica centrado na hitbox e com a base encostada nela
         tela.blit(img, img.get_rect(midbottom=self.rect.midbottom))

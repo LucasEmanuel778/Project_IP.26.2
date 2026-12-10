@@ -20,7 +20,7 @@ FASES = [
             ("ponto", 720, 455), #ponto em cima da plataforma
             ("ponto", 720, 575), #ponto no fim e no chão
         ],
-        "inimigos": [(700, ALTURA - 40), (720, 495),],
+        "inimigos": [(700, ALTURA - 40, "limite"), (720, 495, "limite"),],
     },
 
     # FASE 2
@@ -50,9 +50,9 @@ FASES = [
         ],
         "inimigos": [
             # Inimigos no chão à esquerda e à direita
-            (180, ALTURA - 40), (820, ALTURA - 40),
+            (180, ALTURA - 40, "limite"), (820, ALTURA - 40, "limite"),
             # Inimigo patrulhando em cima da plataforma central
-            (LARGURA // 2, ALTURA - 135),
+            (LARGURA // 2, ALTURA - 135, "limite"),
         ],
     },
 
@@ -92,11 +92,11 @@ FASES = [
         ],
         "inimigos": [
             # 1 inimigo na plataforma central-esquerda
-            (LARGURA // 2 - 140, ALTURA - 135),
+            (LARGURA // 2 - 140, ALTURA - 135, "derivada"),
             # 1 inimigo na plataforma central-direita
-            (LARGURA // 2 + 100, ALTURA - 135),
+            (LARGURA // 2 + 100, ALTURA - 135, "derivada"),
             # 1 inimigo no chão
-            (LARGURA // 2, ALTURA - 40),
+            (LARGURA // 2, ALTURA - 40, "derivada"),
         ],
     },
 
@@ -129,11 +129,11 @@ FASES = [
         ],
         "inimigos": [
             # 1 inimigo em cada plataforma
-            (LARGURA // 2, ALTURA - 140),
-            (LARGURA // 2, ALTURA - 290),
-            (LARGURA // 2, ALTURA - 440),
-            (150,  ALTURA - 440),
-            (850,  ALTURA - 440),
+            (LARGURA // 2, ALTURA - 140, "integral"),
+            (LARGURA // 2, ALTURA - 290, "integral"),
+            (LARGURA // 2, ALTURA - 440, "integral"),
+            (150,  ALTURA - 440, "integral"),
+            (850,  ALTURA - 440, "integral"),
             
         ],
     },

@@ -38,7 +38,7 @@ class LevelManager:
                 MAPA_COLETAVEIS[tipo](x, y)
                 for tipo, x, y in dados["coletaveis"]
             ]
-            inimigos = [Inimigo(x, y) for x, y in dados["inimigos"]]
+            inimigos = [Inimigo(*dados_inimigo) for dados_inimigo in dados["inimigos"]]
 
             self.cenarios.append({
                 "fundo": fundo_escalado,
