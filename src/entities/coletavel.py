@@ -75,7 +75,7 @@ class ColetavelDano(Coletavel):
             x, y,
             cor=(255, 69, 0),
             pontos=0,
-            mensagem="Agora que peguei esse coletável, vou poder dar microfonadas com muito estilo nesses man-childs!",
+            mensagem="Agora que peguei esse coletável, vou poder dar microfonadas com muito estilo nesses manchilds!",
             sprite="batom"
         )
 
