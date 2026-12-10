@@ -31,7 +31,7 @@ Se não tiver instalado ou estiver em uma versão antiga, instale pelo terminal:
 
 ```bash
 git clone https://github.com/LucasEmanuel778/Project_IP.26.2.git
-cd Project_IP.26.2-main
+cd Project_IP.26.2
 ```
 
 3. **Instale as dependências:**
@@ -71,7 +71,7 @@ No Linux/macOS, pode ser necessário usar python3 e pip3.
 
 
 ## Estrutura do Projeto:
-A estrutura atual separa os arquivos de código dos recursos externos, testes, documentação e ferramentas auxiliares.
+A estrutura separa o código-fonte dos recursos do jogo (imagens, sons e fontes).
 
 ```text
 Project_IP_26_2/
@@ -82,7 +82,9 @@ Project_IP_26_2/
 ├── assets/
 │   ├── fonts/
 │   ├── images/
+│   ├── coletaveis/
 │   ├── npc/
+│   ├── pilar/
 │   ├── sounds/
 │   └── prints/
 └── src/
@@ -90,6 +92,7 @@ Project_IP_26_2/
     │   ├── player.py
     │   ├── inimigos.py
     │   ├── npcs.py
+    │   ├── boss.py
     │   └── coletavel.py
     ├── fases/
     │   └── dados_fases.py
@@ -102,14 +105,21 @@ Project_IP_26_2/
 ```
 
 
-- main.py: Arquivo principal, usado para executar a inicialização do jogo.
-- constants.py: constantes globais, como tamanho da tela, FPS, cores, caminho da fonte e nomes dos estados do jogo.
-- requirements.txt: dependências do projeto (pygame).
-- src/entities/: os objetos que existem dentro do jogo (Sabrina, inimigos, npcs e coletáveis).
-- src/fases/dados_fases.py: os dados dos 5 cenários (imagem de fundo, plataformas, coletáveis e inimigos).
-- src/managers/: classes que gerenciam partes do jogo (cenário, sons e hud).
-- src/ui/telas.py: as telas com botões.
-- assets/: pasta para guardar arquivos que são usados no jogo (fonte, imagens, animações, efeitos).
+- **main.py:** arquivo principal, usado para iniciar o jogo. Contém a classe `Game`, com o loop principal (eventos, atualização e desenho) e a máquina de estados que controla qual tela aparece (menu, jogando, pausado e game over).
+- **constants.py:** constantes globais, como tamanho da tela, FPS, cores, caminho da fonte e nomes dos estados do jogo.
+- **requirements.txt:** dependências do projeto (pygame).
+- **src/entities/:** os objetos que existem dentro do jogo.
+  - `player.py`: a Sabrina. Movimento, pulo, gravidade, colisão com plataformas, ataque de chicote, vida e animações.
+  - `inimigos.py`: os inimigos, com patrulha, vida e dano recebido.
+  - `npcs.py`: personagens que conversam com a jogadora (tecla E), com animação e caixa de diálogo.
+  - `coletavel.py`: itens coletáveis. Uma classe base e uma subclasse para cada item, cada uma com seu efeito.
+- **src/fases/dados_fases.py:** os dados dos 5 cenários (imagem de fundo, plataformas, coletáveis e inimigos). Para criar ou ajustar uma fase, basta editar esse arquivo, sem mexer na lógica do jogo.
+- **src/managers/:** classes que gerenciam partes do jogo.
+  - `level_manager.py`: monta os cenários a partir dos dados das fases e controla a troca de uma tela para outra.
+  - `audio_manager.py`: música de fundo (tocar, pausar, retomar) e efeitos sonoros.
+  - `score_manager.py`: pontuação e HUD (barra de vida e pontos).
+- **src/ui/telas.py:** as telas com botões (menu inicial, pausa e game over), todas baseadas em uma mesma classe, que cuida da navegação por mouse e teclado.
+- **assets/:** arquivos usados pelo jogo: `fonts/` (fonte), `images/` (cenários e sprites), `npc/` (animação do NPC), `sounds/` (música e efeitos) e `prints/` (capturas de tela do README).
 
 
 ## Ferramentas utilizadas:
@@ -127,16 +137,16 @@ Project_IP_26_2/
 ## Regras do Jogo:
 - Sabrina precisa atravessar os cenários da UFPE (CIn, NIATE, CCEN, corredores e sala de aula) derrotando os inimigos, coletando itens e sobrevivendo, enquanto acumula o máximo de pontos;
 - O jogador controla a Sabrina Carpenter que inicia a partida com uma quantidade definida de vidas;
-- A partida se estende até que toda a vida seja esgotada ou até que o jogador derrote o boss final (integral);
+- A partida se estende até que toda a vida seja esgotada ou até que o jogador derrote o boss final (o CALCULUS);
 - Os itens coletáveis ficam espalhados pelas fases:
 
 | Item | Efeito |
 |---|---|
-| Dourado | +100 pontos |
-| Verde | Recupera 25 de vida (até o máximo de 100) |
-| Limite | Aumenta a força do pulo (até um limite) |
-| Derivada | +10 de dano no chicote |
-| Integral | +75 de velocidade (máximo de 600) |
+| CD | +100 pontos |
+| Coração | Recupera 25 pontos de vida (máximo de 100) |
+| Pena | Aumenta a força do pulo |
+| Batom | +10 de dano no chicote |
+| Café | +75 de velocidade |
 
 
 ## Controles:
@@ -173,9 +183,8 @@ Gestão do GitHub e organização das pastas;<br>
 Construção do ReadMe.
 
 * **Lucas Kauã Gomes:**<br>
-Classe ScoreManager / Inventario para registrar a quantidade coletada de cada um dos 3 tipos de objetos;<br>
+Classe ScoreManager / Inventario para registrar a quantidade coletada de cada um dos 5 tipos de objetos;<br>
 Exibição em tempo real na tela (HUD com contadores individuais e ícones);<br>
-Salvamento de recordes (High Score e Best Time).
 
 * **Vitor Gabriel Jose de Oliveira Belo:**<br>
 Classe Inimigo (movimentação, comportamento e colisões);<br>
@@ -184,7 +193,7 @@ Feedback visual de coleta (partículas, textos flutuantes de +1, transições).<
 
 * **João Pedro Cabral Bezerra Cavalcanti:**<br>
 Classe base abstrata/pai Coletavel (herança e polimorfismo);<br>
-Implementação de 3 subclasses distintas de objetos coletáveis (com comportamentos, pontuações ou efeitos diferentes);<br>
+Implementação de 5 subclasses distintas de objetos coletáveis (com comportamentos, pontuações ou efeitos diferentes);<br>
 Lógica de spawn aleatório dos coletáveis.
 
 
@@ -212,8 +221,8 @@ Lógica de spawn aleatório dos coletáveis.
 Nosso maior erro foi demorar muito pra finalizar o projeto, deixamos passar os dias (claro, cada um com seus problemas pessoais), mas achamos que poderíamos acabar antes do que realmente terminamos. No final deu tudo certo e finalizamos a tempo.
 
 ### Qual foi o maior desafio enfrentado durante o projeto? Como vocês lidaram com ele?
-Inicialmente, a maior dificuldade foi aprender a usar as ferramentas necessárias na construção do jogo: pygame, organização em blocos (POO), Git e Github, pois tivemos pouco ou zero contato anteriormente. Durante a construção do projeto o desafio foi administrar o ritmo de desenvolvimento do jogo com a rotina de estudos para a semana de provas. Lidamos da melhor maneira possível com aulas gratis no YouTube e com a assistência de colegas que já sabiam um pouco.
+Inicialmente, a maior dificuldade foi aprender a usar as ferramentas necessárias na construção do jogo: pygame, organização em blocos (POO), Git e Github, pois tivemos pouco ou zero contato anteriormente. Durante a construção do projeto o desafio foi administrar o ritmo de desenvolvimento do jogo com a rotina de estudos para a semana de provas. Lidamos da melhor maneira possível com aulas grátis no YouTube e com a assistência de colegas que já sabiam um pouco.
 
 ### Quais as lições aprendidas durante o projeto?
-Durante o projeto, desenvolvemos a noção de trabalho em equipe, que exige muita organização, resposabilidade e comunicação clara mesmo com divergências. Além disso, também evoluímos habilidades práticas em Python, Pygame, programação orientada a objetos, Git e GitHub. 
+Durante o projeto, desenvolvemos a noção de trabalho em equipe, que exige muita organização, responsabilidade e comunicação clara mesmo com divergências. Além disso, também evoluímos habilidades práticas em Python, Pygame, programação orientada a objetos, Git e GitHub. 
 
