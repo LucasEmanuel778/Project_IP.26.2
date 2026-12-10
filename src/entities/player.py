@@ -3,6 +3,9 @@ from constants import (LARGURA, ALTURA, BRANCO)
 
 ESCALA = 1.5 # escala para aumentar o tamanho do player pq eu achei o sprite orginal pequeno
 
+MARGEM_ATAQUE = 5
+
+MOSTRAR_HITBOXES = False   # True = desenha a hitbox, retirei pra n ficar feio ne tropa
 
 class Player:
     def __init__(self, x, y):
@@ -36,7 +39,7 @@ class Player:
         self.tempo_atq = 0.0
         self.cooldown = 0.15
         self.cooldown_atual = 0.0
-        self.alcance_chicote = 50 * ESCALA  ## esse 50 é a distancia de 1 player e um pouco mais (50 pixels)
+        self.alcance_chicote = 0  ## calculado mais abaixo, a partir do desenho do ataque
         self.altura_chicote = 16 * ESCALA
         self.hitbox_atq = None
         self.alvos_atingidos = set()
@@ -44,13 +47,20 @@ class Player:
 
         ## animação
         self.animacoes = {
-            "parado": self.carregar_animacao("player", 4),      # se você só tem player1 e player2, troque o 4 por 2
-            "correndo": self.carregar_animacao("correndo", 4),  # correndo1.png até correndo4.png
+            "parado": self.carregar_animacao("player", 4),
+            "correndo": self.carregar_animacao("correndo", 4),
+            "ataque": self.carregar_animacao("ataque", 1),
+            "pulo": self.carregar_animacao("pulo", 1),
         }
         self.anim_atual = "parado"
         self.frame_atual = 0
         self.tempo_anim = 0.0
-        self.fps_anims = {"parado": 3, "correndo": 10}  # quadros por segundo de cada animação
+        self.fps_anims = {"parado": 3, "correndo": 10}  # quadros por segundo de cada animação (ataque e pulo têm 1 quadro só)
+
+        # o alcance do golpe é medido no próprio desenho: até onde o microfone aparece à direita do corpo.
+        # Assim, se você trocar o ataque1.png por outro desenho, a hitbox acompanha sozinha.
+        desenho = self.animacoes["ataque"][0].get_bounding_rect(min_alpha=128)
+        self.alcance_chicote = max(0, desenho.right - (int(MARGEM_ATAQUE * ESCALA) + self.rect.width))
 
     def carregar_animacao(self, prefixo, quantidade):
         """Carrega prefixo1.png até prefixoN.png da pasta assets."""
@@ -71,6 +81,8 @@ class Player:
 
     def _atualizar_animacao(self, dt):
         frames = self.animacoes[self.anim_atual]
+        if len(frames) == 1:
+            return  # animação de um quadro só (ataque, pulo): não precisa avançar
         intervalo = 1 / self.fps_anims[self.anim_atual]
         self.tempo_anim += dt
         if self.tempo_anim >= intervalo:
@@ -112,8 +124,12 @@ class Player:
         if self.atacando and self.chao:
             dx = 0
 
-        ## escolhe a animação com base no movimento (precisa vir depois de todos os ajustes no dx)
-        if dx != 0 and self.chao:
+        ## escolhe a animação (precisa vir depois de todos os ajustes no dx)
+        if self.atacando:
+            self._definir_animacao("ataque")
+        elif not self.chao:
+            self._definir_animacao("pulo")  # no ar (pulando ou caindo)
+        elif dx != 0:
             self._definir_animacao("correndo")
         else:
             self._definir_animacao("parado")
@@ -169,12 +185,6 @@ class Player:
             self.vel_y = 0
             self.chao = True
 
-        if self.rect.bottom >= ALTURA:
-            self.rect.bottom = ALTURA
-            self.pos_y = float(self.rect.centery)
-            self.vel_y = 0
-            self.chao = True
-
     def iniciar_ataque(self):
         self.atacando = True
         self.tempo_atq = self.duracao
@@ -216,7 +226,21 @@ class Player:
             img = self.animacoes[self.anim_atual][self.frame_atual]
             if not self.olhando_direita:
                 img = pygame.transform.flip(img, True, False)
-            tela.blit(img, img.get_rect(midbottom=self.rect.midbottom))
 
-        if self.hitbox_atq is not None:
-            pygame.draw.rect(tela, (255, 0, 0), self.hitbox_atq)
+            if self.anim_atual == "ataque":
+                # sprite largo: alinha o CORPO do desenho com a hitbox do player (pés na base dela).
+                # Olhando para a direita o microfone sai pela direita; olhando para a esquerda, pela esquerda.
+                margem = int(MARGEM_ATAQUE * ESCALA)
+                if self.olhando_direita:
+                    pos = img.get_rect(bottomleft=(self.rect.left - margem, self.rect.bottom))
+                else:
+                    pos = img.get_rect(bottomright=(self.rect.right + margem, self.rect.bottom))
+            else:
+                pos = img.get_rect(midbottom=self.rect.midbottom)
+            tela.blit(img, pos)
+
+        # contornos de teste (desligados por padrão: o sprite de ataque já mostra o alcance)
+        if MOSTRAR_HITBOXES:
+            pygame.draw.rect(tela, (0, 255, 0), self.rect, 1)
+            if self.hitbox_atq is not None:
+                pygame.draw.rect(tela, (255, 0, 0), self.hitbox_atq, 1)
