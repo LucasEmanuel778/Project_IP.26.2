@@ -78,6 +78,7 @@ class Game:
         self.plataformas = cenario["plataformas"]
         self.coletaveis = cenario["coletaveis"]
         self.inimigos = cenario["inimigos"]
+        self.boss = cenario["boss"]
 
         # NPCs aparecem apenas no cenário inicial
         if cenario is self.cenario_inicial:
@@ -248,6 +249,25 @@ class Game:
             self.inimigos = inimigos_vivos
 
             self.level_manager.cenario_atual["inimigos"] = self.inimigos
+                        # Sistema de combate do Boss
+            if self.boss is not None and self.boss.hp > 0:
+
+                # Atualiza o efeito visual de dano
+                self.boss.update(dt, self.player, self.plataformas)
+
+                # Player ataca o Boss
+                if self.player.atacando and self.player.hitbox_atq:
+
+                    if (self.player.hitbox_atq.colliderect(self.boss.rect) and self.boss not in self.player.alvos_atingidos):
+                        self.boss.tomar_dano(self.player.dano_chicote)
+                        self.player.alvos_atingidos.add(self.boss)
+
+                        print("Vida do Boss:", self.boss.hp)
+
+                # Boss causa dano por contato
+                if self.boss.hp > 0:
+                    if self.player.rect.colliderect(self.boss.rect):
+                        self.player.tomar_dano(self.boss.dano)
 
             # Game Over
             if self.player.vida <= 0:
@@ -284,6 +304,9 @@ class Game:
             for inimigo in self.inimigos:
                 inimigo.draw(self.tela)
 
+            # Boss   
+            if self.boss is not None and self.boss.hp > 0:
+                self.boss.draw(self.tela)
             # NPCs
             for npc in self.npcs:
                 npc.draw(self.tela)
@@ -297,6 +320,9 @@ class Game:
             if not em_dialogo:
                 self.score.draw(self.tela, self.player.vida, self.player.vida_maxima)
 
+            if self.boss is not None and self.boss.hp > 0:
+                self.boss.desenhar_barra_vida(self.tela)
+            
             # Tela de pausa
             if self.estado == ESTADO_PAUSADO:
                 self.tela_pausa.draw(self.tela)
