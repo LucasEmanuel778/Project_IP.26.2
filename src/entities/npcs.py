@@ -96,7 +96,7 @@ class NPC:
         largura = tela.get_width()
         altura = tela.get_height()
         
-        caixa = pygame.Rect(20, int(altura * 0.15), largura - 40, 100)
+        caixa = pygame.Rect(20, 20, largura - 40, 100)
         
         pygame.draw.rect(tela, (25, 25, 35), caixa)
         pygame.draw.rect(tela, (200, 170, 100), caixa, 2)

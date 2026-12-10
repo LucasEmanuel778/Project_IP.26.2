@@ -149,7 +149,7 @@ class Boss:
         # Definindo os atributos do Boss
         self.hp_maximo = 300
         self.hp = self.hp_maximo
-        self.velocidade = 120
+        self.velocidade = 150
         self.dano = 25
         self.direcao = -1
 
@@ -259,7 +259,7 @@ class Boss:
         if self.fase == 1 and self.hp <= self.hp_maximo / 2:
             self.fase = 2
             self.som_segunda_fase_boss.play()
-            self.velocidade = 180
+            self.velocidade = 200
             self.dano = 35
 
             self.frase = "∞ O infinito não terá piedade. ∞"
