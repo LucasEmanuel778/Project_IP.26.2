@@ -86,7 +86,7 @@ Project_IP_26_2/
 │   ├── npc/
 │   ├── pilar/
 │   ├── sounds/
-    ├── fases/
+│   ├── fases/
 │   └── prints/
 └── src/
     ├── entities/
@@ -113,7 +113,7 @@ Project_IP_26_2/
   - `inimigos.py`: os inimigos, com patrulha, vida e dano recebido.
   - `npcs.py`: personagens que conversam com a jogadora (tecla E), com animação e caixa de diálogo.
   - `coletavel.py`: itens coletáveis. Uma classe base e uma subclasse para cada item, cada uma com seu efeito.
-- **src/fases/dados_fases.py:** os dados dos 5 cenários (imagem de fundo, plataformas, coletáveis e inimigos). Para criar ou ajustar uma fase, basta editar esse arquivo, sem mexer na lógica do jogo.
+- **assets/fases/dados_fases.py:** os dados dos 5 cenários (imagem de fundo, plataformas, coletáveis e inimigos). Para criar ou ajustar uma fase, basta editar esse arquivo, sem mexer na lógica do jogo.
 - **src/managers/:** classes que gerenciam partes do jogo.
   - `level_manager.py`: monta os cenários a partir dos dados das fases e controla a troca de uma tela para outra.
   - `audio_manager.py`: música de fundo (tocar, pausar, retomar) e efeitos sonoros.
