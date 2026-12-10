@@ -1,8 +1,47 @@
 import pygame
 import random
-from constants import ALTURA, LARGURA, VERMELHO, CINZA
+from constants import ALTURA, LARGURA, VERMELHO
+
+PASTA_IMAGENS = "assets/images"
+SPRITES_BOSS = {1: "boss_fase1.png", 2: "boss_fase2.png"}
+MOSTRAR_HITBOX = False  # True = contorno da hitbox
+
+SPRITE_OLHA = True
+_cache_sprites_boss = {}  # lê os arquivos só uma vez
+
+
+def carregar_sprites_boss(altura):
+    """Devolve {fase: {(flash, espelhado): imagem}}, recortados e reduzidos até a altura da hitbox."""
+    if altura not in _cache_sprites_boss:
+        sprites = {}
+        for fase, arquivo in SPRITES_BOSS.items():
+            imagem = pygame.image.load(f"{PASTA_IMAGENS}/{arquivo}").convert_alpha()
+
+            imagem = imagem.subsurface(imagem.get_bounding_rect(min_alpha=40)).copy()
+
+            # reduz até a altura da hitbox, mantendo a proporção
+            proporcao = altura / imagem.get_height()
+            novo_tamanho = (max(1, round(imagem.get_width() * proporcao)), altura)
+            imagem = pygame.transform.smoothscale(imagem, novo_tamanho)
+
+            # silhueta branca do desenho, usada no flash quando o boss toma dano
+            flash = pygame.mask.from_surface(imagem).to_surface(
+                setcolor=(255, 255, 255, 255), unsetcolor=(0, 0, 0, 0)
+            )
+            sprites[fase] = {
+                # chave = (está piscando?, está espelhado?)
+                (False, False): imagem,
+                (False, True): pygame.transform.flip(imagem, True, False),
+                (True, False): flash,
+                (True, True): pygame.transform.flip(flash, True, False),
+            }
+        _cache_sprites_boss[altura] = sprites
+    return _cache_sprites_boss[altura]
+
 
 class Espinho:
+    imagem = None  # sprite dos espinhos
+
     def __init__(self, x):
         self.largura = 40
         self.altura = 180
@@ -10,14 +49,23 @@ class Espinho:
 
         self.rect = pygame.Rect(x, ALTURA - self.altura, self.largura, self.altura)
 
+        if Espinho.imagem is None:
+            Espinho.imagem = Espinho.carregar_imagem(self.altura)
+
+    @staticmethod
+    def carregar_imagem(altura):
+        imagem = pygame.image.load("assets/pilar/espinho.png").convert_alpha()
+
+        imagem = imagem.subsurface(imagem.get_bounding_rect(min_alpha=40)).copy()
+
+        proporcao = altura / imagem.get_height()
+        novo_tamanho = (max(1, round(imagem.get_width() * proporcao)), altura)
+        return pygame.transform.smoothscale(imagem, novo_tamanho)
+
     def draw(self, tela, ativo):
         if ativo:
-            pygame.draw.polygon(tela, (150, 0 , 50), [
-                (self.rect.left, self.rect.bottom),
-                (self.rect.centerx, self.rect.top),
-                (self.rect.right, self.rect.bottom)
-            ])
-        
+            tela.blit(self.imagem, self.imagem.get_rect(midbottom=self.rect.midbottom))
+
         else:
             pygame.draw.rect(tela, VERMELHO, (self.rect.x, ALTURA - 8, self.largura, 8))
 
@@ -38,7 +86,6 @@ class PilarEscuridao:
 
             largura, altura = imagem.get_size()
 
-            # recortar as margens superiores e inferiores
             corte_topo = int(altura * 0.10)
             corte_base = int(altura * 0.13)
 
@@ -85,6 +132,9 @@ class Boss:
         # Definindo a posição e tamanho do boss:
         self.rect = pygame.Rect(x, y, 80, 120)
         self.pos_x = float(x)
+
+        # Sprites de cada fase da batalha (e a versão branca do flash de dano):
+        self.sprites = carregar_sprites_boss(self.rect.height)
 
         # Nome do Boss:
         self.nome = "Calculus, o Tomo Maldito"
@@ -287,22 +337,15 @@ class Boss:
                 self.tempo_estado = 3.0 if self.fase == 1 else 1.5
 
     def draw(self, tela):
-        if self.tempo_flash > 0:
-            cor = CINZA
+        olhando = self.direcao == 1
+        espelhar = olhando != SPRITE_OLHA
+        imagem = self.sprites[self.fase][(self.tempo_flash > 0, espelhar)]
 
-        elif self.estado == "preparando":
-            cor = (255, 165, 0)
+        # alinha pelos pés: o desenho fica centralizado na hitbox, com a base encostada nela
+        tela.blit(imagem, imagem.get_rect(midbottom=self.rect.midbottom))
 
-        elif self.estado == "atacando":
-            cor = (128, 0, 128)
-
-        elif self.estado == "recuperando":
-            cor = (0, 0, 255)
-
-        else:
-            cor = VERMELHO    
-
-        pygame.draw.rect(tela, cor, self.rect)
+        if MOSTRAR_HITBOX:
+            pygame.draw.rect(tela, (0, 255, 0), self.rect, 1)
 
         if self.ataque_atual == "espinhos":
 

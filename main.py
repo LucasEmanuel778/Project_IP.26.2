@@ -63,10 +63,16 @@ class Game:
         # NPCs do cenário inicial
         self.npcs_iniciais = [
             NPC(int(LARGURA * 0.4) - 20, ALTURA - 84, "Daniel", [
-                ("Daniel", "SABRINA??, é você mesmo?"),
-                ("Sabrina", "How are you?"),
-                ("Daniel", "Po Sabrina, em inglês tu me quebra kkkkk"),
-                ("Sabrina", "Estou praticando meu inglês!")
+                ("DANIEL", "SABRINA??? É VOCÊ MESMO??? ME AJUDE! POR FAVOR!!!"),
+                ("SABRINA", "QUEM É VOCÊ? O QUE ACONTECEU?"),
+                ("DANIEL", "MEU NOME É DANIEL, SOU PROFESSOR DE CÁLCULO 1."),
+                ("DANIEL", "EU ESTAVA NO MEIO DE UMA AULA E ACABEI FAZENDO MUITAS EQUAÇÕES."),
+                 ("DANIEL", "AGORA O CONCEITO DA MATEMÁTICA SE IRRITOU COMIGO!!!"),
+                ("SABRINA", "O QUE?????? MAS COMO ISSO É POSSÍVEL??????"),
+                ("DANIEL", "ELE TOMOU CONTA DO LIVRO DO STEWART E AGORA TODA UFPE CORRE PERIGO!"),
+                ("DANIEL", "SABRINA, VOCÊ TEM QUE DERROTAR ELE!!!"),
+                ("SABRINA", "O QUE? MAS COMO EU FAÇO ISSO? EU NÃO CONSIGO! NEM SEI CALCULAR DERIVADAS."),
+                ("DANIEL", "SABRINA... VOCÊ SÓ PRECISA SER VOCÊ MESMA!!!"),
             ])
         ]
 

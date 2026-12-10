@@ -1,6 +1,6 @@
 
 import pygame
-from constants import ALTURA
+from constants import ALTURA, FONTE
 
 class NPC:
     def __init__(self, x, y, nome, fala):
@@ -16,7 +16,7 @@ class NPC:
         self.proximo = False
         self.conversando = False
         self.area_interacao = self.rect.inflate(100, 80)
-        self.fonte = pygame.font.SysFont("arial", 18)
+        self.fonte = pygame.font.Font(FONTE, 18)
         self.frames = []
 
         for i in range(4):
