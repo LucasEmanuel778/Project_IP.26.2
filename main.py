@@ -32,6 +32,7 @@ class Game:
         pygame.display.set_caption(TITULO)
         self.clock = pygame.time.Clock()
         self.fonte_debug = pygame.font.Font(FONTE, 20)
+        self.fonte_aviso = pygame.font.Font(FONTE, 18)
 
         self.rodando = True
         self.estado = ESTADO_MENU
@@ -56,9 +57,12 @@ class Game:
 
         self.player = Player(120, ALTURA - 60)
 
+        self.texto_aviso = ""
+        self.exibindo_aviso = False
+
         # NPCs do cenário inicial
         self.npcs_iniciais = [
-          NPC(int(LARGURA * 0.4) - 20, ALTURA - 84, "Daniel", [
+            NPC(int(LARGURA * 0.4) - 20, ALTURA - 84, "Daniel", [
                 ("Daniel", "SABRINA??, é você mesmo?"),
                 ("Sabrina", "How are you?"),
                 ("Daniel", "Po Sabrina, em inglês tu me quebra kkkkk"),
@@ -156,8 +160,12 @@ class Game:
 
             if event.type == pygame.KEYDOWN:
 
-                # Interação com NPCs
+                # Fecha o aviso do coletável e despausa o jogo, ou interage com NPCs
                 if event.key == pygame.K_e and self.estado == ESTADO_JOGANDO:
+                    if self.exibindo_aviso:
+                        self.exibindo_aviso = False
+                        self.texto_aviso = ""
+                        continue
                     for npc in self.npcs:
                         npc.interagir()
 
@@ -173,6 +181,10 @@ class Game:
     def atualizar(self, dt):
 
         if self.estado == ESTADO_JOGANDO:
+
+            # Pausa a movimentação e o combate enquanto o jogador lê o aviso
+            if self.exibindo_aviso:
+                return
 
             teclas = pygame.key.get_pressed()
             self.player.update(teclas, dt, self.plataformas)
@@ -207,11 +219,11 @@ class Game:
 
             # Sistema de coletáveis
             for item in self.coletaveis:
-
                 if not item.coletado and self.player.rect.colliderect(item.rect):
-                    self.score.adicionar(
-                        item.aplicar_efeito(self.player)
-                    )
+                    self.score.adicionar(item.aplicar_efeito(self.player))
+                    if item.mensagem:
+                        self.texto_aviso = item.mensagem
+                        self.exibindo_aviso = True
 
             self.coletaveis = [
                 item for item in self.coletaveis
@@ -249,7 +261,8 @@ class Game:
             self.inimigos = inimigos_vivos
 
             self.level_manager.cenario_atual["inimigos"] = self.inimigos
-                        # Sistema de combate do Boss
+
+            # Sistema de combate do Boss
             if self.boss is not None and self.boss.hp > 0:
 
                 # Atualiza o efeito visual de dano
@@ -258,7 +271,10 @@ class Game:
                 # Player ataca o Boss
                 if self.player.atacando and self.player.hitbox_atq:
 
-                    if (self.player.hitbox_atq.colliderect(self.boss.rect) and self.boss not in self.player.alvos_atingidos):
+                    if (
+                        self.player.hitbox_atq.colliderect(self.boss.rect)
+                        and self.boss not in self.player.alvos_atingidos
+                    ):
                         self.boss.tomar_dano(self.player.dano_chicote)
                         self.player.alvos_atingidos.add(self.boss)
 
@@ -304,9 +320,10 @@ class Game:
             for inimigo in self.inimigos:
                 inimigo.draw(self.tela)
 
-            # Boss   
+            # Boss
             if self.boss is not None and self.boss.hp > 0:
                 self.boss.draw(self.tela)
+
             # NPCs
             for npc in self.npcs:
                 npc.draw(self.tela)
@@ -316,13 +333,16 @@ class Game:
             for npc in self.npcs:
                 npc.desenhar_dialogo(self.tela)
 
-            # HUD (pontos e barra de vida) - só aparece fora de diálogos
-            if not em_dialogo:
+            # Caixa de texto dos coletáveis especiais
+            self.desenhar_aviso_coletavel()
+
+            # HUD (pontos e barra de vida) - só aparece fora de diálogos e avisos
+            if not em_dialogo and not self.exibindo_aviso:
                 self.score.draw(self.tela, self.player.vida, self.player.vida_maxima)
 
             if self.boss is not None and self.boss.hp > 0:
                 self.boss.desenhar_barra_vida(self.tela)
-            
+
             # Tela de pausa
             if self.estado == ESTADO_PAUSADO:
                 self.tela_pausa.draw(self.tela)
@@ -331,6 +351,51 @@ class Game:
             self.tela_game_over.draw(self.tela)
 
         pygame.display.flip()
+
+    def desenhar_aviso_coletavel(self):
+        if not self.exibindo_aviso or not self.texto_aviso:
+            return
+
+        margem_x = 80
+        largura_caixa = LARGURA - (margem_x * 2)
+        altura_caixa = 105
+        caixa = pygame.Rect(margem_x, ALTURA - altura_caixa - 25, largura_caixa, altura_caixa)
+
+        # Fundo semitransparente e borda dourada
+        fundo = pygame.Surface((largura_caixa, altura_caixa), pygame.SRCALPHA)
+        fundo.fill((15, 15, 25, 230))
+        self.tela.blit(fundo, caixa.topleft)
+        pygame.draw.rect(self.tela, (255, 215, 0), caixa, 2, border_radius=8)
+
+        # Quebra o texto automaticamente em linhas que cabem dentro da caixa
+        largura_max_texto = largura_caixa - 40
+        palavras = self.texto_aviso.split(" ")
+        linhas = []
+        linha_atual = ""
+
+        for palavra in palavras:
+            teste = f"{linha_atual} {palavra}".strip()
+            if self.fonte_aviso.size(teste)[0] <= largura_max_texto:
+                linha_atual = teste
+            else:
+                linhas.append(linha_atual)
+                linha_atual = palavra
+        if linha_atual:
+            linhas.append(linha_atual)
+
+        # Renderiza e centraliza todas as linhas na caixa
+        altura_linha = self.fonte_aviso.get_linesize()
+        altura_total = len(linhas) * altura_linha
+        y_inicial = caixa.centery - (altura_total // 2) - 6
+
+        for i, linha in enumerate(linhas):
+            superficie_texto = self.fonte_aviso.render(linha, True, BRANCO)
+            rect_texto = superficie_texto.get_rect(centerx=caixa.centerx, top=y_inicial + i * altura_linha)
+            self.tela.blit(superficie_texto, rect_texto)
+
+        # Dica no canto inferior direito
+        dica = self.fonte_debug.render("[E] Continuar", True, (255, 215, 0))
+        self.tela.blit(dica, (caixa.right - dica.get_width() - 15, caixa.bottom - dica.get_height() - 8))
 
     def run(self):
 
