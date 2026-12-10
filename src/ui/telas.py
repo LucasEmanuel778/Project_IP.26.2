@@ -128,27 +128,62 @@ class TelaPausa(TelaBotoes):
         dica = self.fonte_dica.render("ESC ou P para continuar", True, BRANCO)
         tela.blit(dica, dica.get_rect(center=(LARGURA // 2, ALTURA - 40)))
 
-class TelaGameOver(TelaBotoes):
-    """Tela de fim de jogo. Ações: 'reiniciar' e 'menu'."""
+
+class TelaFim(TelaBotoes):
+    """Base das telas de fim de jogo (derrota e vitória): imagem de fundo
+    em tela cheia e dois botões lado a lado na faixa preta de baixo.
+    Ações: 'reiniciar' e 'menu'."""
+
+    def __init__(self, arquivo_imagem, texto_reiniciar, texto_menu):
+        super().__init__(
+            [("reiniciar", texto_reiniciar), ("menu", texto_menu)],
+            y_inicial=0,
+        )
+
+        imagem = pygame.image.load(arquivo_imagem).convert()
+        self.fundo = pygame.transform.scale(imagem, (LARGURA, ALTURA))
+
+        # Reposiciona os botões lado a lado, dentro da faixa preta inferior da imagem
+        largura, altura, folga = 340, 52, 30
+        y_centro = ALTURA - 38
+        for i, (_, botao) in enumerate(self.botoes):
+            botao.rect = pygame.Rect(0, 0, largura, altura)
+            deslocamento = (largura + folga) / 2 * (1 if i else -1)
+            botao.rect.center = (int(LARGURA / 2 + deslocamento), y_centro)
+
+    def handle_event(self, event):
+        # Na navegação lateral, as setas esquerda/direita também trocam de botão
+        if event.type == pygame.KEYDOWN:
+            if event.key in (pygame.K_LEFT, pygame.K_a):
+                self.selecionado = (self.selecionado - 1) % len(self.botoes)
+                return None
+            if event.key in (pygame.K_RIGHT, pygame.K_d):
+                self.selecionado = (self.selecionado + 1) % len(self.botoes)
+                return None
+        return super().handle_event(event)
+
+    def draw(self, tela):
+        tela.blit(self.fundo, (0, 0))
+        self.draw_botoes(tela)
+
+
+class TelaGameOver(TelaFim):
+    """Tela de derrota (quando a vida da Sabrina chega a 0)."""
 
     def __init__(self):
         super().__init__(
-            [
-                ("reiniciar", "JOGAR NOVAMENTE"),
-                ("menu", "MENU INICIAL"),
-            ],
-            y_inicial=300,
+            "assets/images/tela_derrota.jpeg",
+            "JOGAR NOVAMENTE",
+            "MENU PRINCIPAL",
         )
-        self.fonte_titulo = pygame.font.Font(FONTE, 56)
-        self.fonte_dica = pygame.font.Font(FONTE, 16)
 
-    def draw(self, tela):
-        tela.fill(PRETO)
 
-        titulo = self.fonte_titulo.render("GAME OVER", True, (220, 40, 40))
-        tela.blit(titulo, titulo.get_rect(center=(LARGURA // 2, 150)))
+class TelaVitoria(TelaFim):
+    """Tela de vitória (quando o boss é derrotado)."""
 
-        self.draw_botoes(tela)
-
-        dica = self.fonte_dica.render("Use o mouse ou as setas + Enter (ou R para reiniciar)", True, CINZA_CLARO)
-        tela.blit(dica, dica.get_rect(center=(LARGURA // 2, ALTURA - 40)))
+    def __init__(self):
+        super().__init__(
+            "assets/images/tela_vitoria.jpeg",
+            "JOGAR NOVAMENTE",
+            "MENU PRINCIPAL",
+        )

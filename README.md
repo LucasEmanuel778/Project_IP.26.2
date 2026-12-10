@@ -131,6 +131,7 @@ Project_IP_26_2/
 - Python 3.10+: linguagem de programação do projeto.
 - VSCode: editor de código usado no desenvolvimento.
 - Git e GitHub: controle de versão e trabalho em equipe, com branches e pull requests.
+- Pixilart e Gemini: O desenvolvimento das artes foi realizado no aplicativo mobile Pixilart, com o apoio do Gemini.
 - Discord e WhatsApp: comunicação e organização da equipe.
 
 
@@ -156,7 +157,7 @@ Project_IP_26_2/
 | K ou ESPAÇO | Chicotear |
 | E | Conversar com NPC |
 | P ou ESC | Pausar e Despausar |
-| ↑ / ↓ ou W / S | Navegar pelos menus |
+| ← / → ou A / D | Navegar pelos menus |
 | ENTER | Confirmar opção no menu |
 | F11 | Tela cheia |
 

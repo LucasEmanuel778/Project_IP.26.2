@@ -7,11 +7,11 @@ from constants import (
     FONTE, LARGURA, ALTURA, FPS, TITULO,
     PRETO, BRANCO, CINZA,
     ESTADO_MENU, ESTADO_JOGANDO, ESTADO_PAUSADO,
-    ESTADO_GAME_OVER
+    ESTADO_GAME_OVER, ESTADO_VITORIA
 )
 
 from src.entities.player import Player
-from src.ui.telas import TelaMenu, TelaPausa, TelaGameOver
+from src.ui.telas import TelaMenu, TelaPausa, TelaGameOver, TelaVitoria
 from src.managers.audio_manager import AudioManager
 from src.ui.score_manager import ScoreManager
 from src.managers.level_manager import LevelManager
@@ -40,6 +40,7 @@ class Game:
         self.tela_menu = TelaMenu()
         self.tela_pausa = TelaPausa()
         self.tela_game_over = TelaGameOver()
+        self.tela_vitoria = TelaVitoria()
 
         self.audio = AudioManager()
         self.audio.tocar_musica()
@@ -152,9 +153,14 @@ class Game:
                     self.ir_para_menu()
                     continue
 
-            # Tela de Game Over
-            if self.estado == ESTADO_GAME_OVER:
-                acao = self.tela_game_over.handle_event(event)
+            # Telas de fim de jogo (derrota e vitória)
+            if self.estado in (ESTADO_GAME_OVER, ESTADO_VITORIA):
+                tela_fim = (
+                    self.tela_game_over
+                    if self.estado == ESTADO_GAME_OVER
+                    else self.tela_vitoria
+                )
+                acao = tela_fim.handle_event(event)
 
                 if acao == "reiniciar":
                     self.reiniciar_jogo()
@@ -291,10 +297,15 @@ class Game:
                     if self.player.rect.colliderect(self.boss.rect):
                         self.player.tomar_dano(self.boss.dano)
 
-            # Game Over
+            # Derrota: a vida acabou (inimigo, boss, espinho ou pilar)
             if self.player.vida <= 0:
                 self.tela_game_over.selecionado = 0
                 self.estado = ESTADO_GAME_OVER
+
+            # Vitória: o boss foi derrotado
+            elif self.boss is not None and self.boss.hp <= 0:
+                self.tela_vitoria.selecionado = 0
+                self.estado = ESTADO_VITORIA
 
     def desenhar(self):
 
@@ -355,6 +366,9 @@ class Game:
 
         elif self.estado == ESTADO_GAME_OVER:
             self.tela_game_over.draw(self.tela)
+
+        elif self.estado == ESTADO_VITORIA:
+            self.tela_vitoria.draw(self.tela)
 
         pygame.display.flip()
 
